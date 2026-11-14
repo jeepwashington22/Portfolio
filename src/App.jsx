@@ -67,6 +67,7 @@ import preloaderImage2 from "./assets/image2_porfolio.jpg"
 import preloaderImage3 from "./assets/image3_porfolio.jpg"
 import preloaderImage4 from "./assets/image4_porfolio.jpg"
 import profilePic from "./assets/profilepicc.png"
+import { createPlaneScene, cardPose, SHEET_SCALE, SHEET_CY } from "./planeScene"
 
 const projectMediaMap = import.meta.glob(
   "./assets/projectImages/*.{jpg,jpeg,png,webp,mp4}",
@@ -267,6 +268,22 @@ const PROJECT_GRADIENTS = [
   "linear-gradient(135deg, #713f12 0%, #0c0a09 100%)",
 ]
 
+// Gradient placeholders (as images) for projects without a still image, plus varied tile heights for the masonry
+const PROJECT_COLORS = [
+  ["#3b0764", "#0f172a"],
+  ["#7c2d12", "#1c1917"],
+  ["#064e3b", "#0f172a"],
+  ["#1e3a8a", "#020617"],
+  ["#831843", "#1e1b4b"],
+  ["#713f12", "#0c0a09"],
+]
+
+const projectPlaceholder = (index) => {
+  const [a, b] = PROJECT_COLORS[index % PROJECT_COLORS.length]
+  const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='600' height='900' viewBox='0 0 600 900'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='${a}'/><stop offset='1' stop-color='${b}'/></linearGradient></defs><rect width='600' height='900' fill='url(#g)'/></svg>`
+  return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`
+}
+
 function GallerySection({
   title = "PORTFOLIO",
   labelLeft = "JEFFREY",
@@ -337,10 +354,21 @@ function AboutNameSection({ first = "JEFFREY", last = "BONINA", image }) {
 
 // Time from the section becoming visible to the automatic horizontal slide.
 // The name pop-in takes ~1.7s, so 3700ms leaves it fully shown for about 2 seconds.
-// The scene is 700vh tall: the first 2/3 of the scroll runs the About -> Tech Stack -> curtain animation
+// The scene is 700vh tall: the first 2/3 of the scroll runs the About -> Tech Stack -> Project Showcase intro
 // (its timings are written for the old 500vh scene, so they are stretched by this factor),
 // the last 1/3 slides the project wheel up over the white "Project Showcase" intro.
 const SCENE_STRETCH = 1.5
+// extra scroll (in screens) after the last project: the plane flies across horizontally and wipes in the Contact page.
+// Keep in sync with .curtain-wrap height in App.css (700vh + 120vh).
+const CONTACT_EXTRA = 1.2
+
+const CONTACT_LINKS = [
+  { label: "Gmail", value: "jeffreybonina05@gmail.com", href: "mailto:jeffreybonina05@gmail.com", icon: SiGmail },
+  { label: "Phone", value: "+63 976 372 6478", href: "tel:+639763726478", icon: Phone },
+  { label: "LinkedIn", value: "in/jeffbonina", href: "https://www.linkedin.com/in/jeffbonina/", icon: Linkedin },
+  { label: "Instagram", value: "@beaalyssalugtup", href: "https://instagram.com/beaalyssalugtup", icon: SiInstagram },
+  { label: "Facebook", value: "facebook.com", href: "https://facebook.com/your.profile", icon: SiFacebook },
+]
 const ABOUT_SLIDE_DELAY_MS = 800
 // slide (1.1s) + About Me pop-in (~2s) after the slide starts
 const ABOUT_DONE_DELAY_MS = 1600
@@ -522,61 +550,111 @@ function AboutMeSection({ active }) {
   )
 }
 
-// Light theme for My Role (matches the Tech Stack page). Scoped to .myrole and written to beat App.css.
-const MYROLE_LIGHT_STYLES = `
-.myrole{color:#14161c;background-color:#F4F6F8!important;
+// Light theme for My Services (matches the Tech Stack page). Scoped to .myservices and written to beat App.css.
+const MYSERVICES_LIGHT_STYLES = `
+.myservices{color:#14161c;background-color:#F4F6F8!important;
   background-image:radial-gradient(ellipse 60% 60% at 10% 90%,rgba(247,181,0,.10),transparent 70%)!important}
-.myrole__grid{background-image:linear-gradient(rgba(20,22,28,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(20,22,28,.07) 1px,transparent 1px)!important;
+.myservices__grid{background-image:linear-gradient(rgba(20,22,28,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(20,22,28,.07) 1px,transparent 1px)!important;
   background-size:56px 56px!important;opacity:1!important;filter:none!important;
   -webkit-mask-image:radial-gradient(70% 70% at 50% 50%,#000 30%,transparent 100%);mask-image:radial-gradient(70% 70% at 50% 50%,#000 30%,transparent 100%)}
-.myrole__orb{background:radial-gradient(circle,rgba(139,92,246,.22),transparent 68%)!important;filter:blur(36px)!important;mix-blend-mode:normal!important;opacity:1!important}
-.myrole__eyebrow{color:#7c3aed!important}
-.myrole__title{color:#0b0c10!important;text-shadow:none!important;-webkit-text-fill-color:#0b0c10!important;background:none!important}
-.myrole__lead{color:#4b5160!important}
-.myrole__card{background:#fff!important;border:1px solid rgba(20,22,28,.09)!important;
+.myservices__orb{background:radial-gradient(circle,rgba(139,92,246,.22),transparent 68%)!important;filter:blur(36px)!important;mix-blend-mode:normal!important;opacity:1!important}
+.myservices__eyebrow{color:#7c3aed!important}
+.myservices__title{color:#0b0c10!important;text-shadow:none!important;-webkit-text-fill-color:#0b0c10!important;background:none!important}
+.myservices__lead{color:#4b5160!important}
+.myservices__card{background:#fff!important;border:1px solid rgba(20,22,28,.09)!important;
   box-shadow:0 18px 40px -22px rgba(20,22,28,.28),0 2px 6px rgba(20,22,28,.05)!important;backdrop-filter:none!important}
-.myrole__card h3{color:#0b0c10!important}
-.myrole__card p{color:#5a6070!important}
-.myrole__number{color:#7c3aed!important;-webkit-text-stroke:0!important;opacity:1!important}
+.myservices__card h3{color:#0b0c10!important}
+.myservices__card p{color:#5a6070!important}
+.myservices__number{color:#7c3aed!important;-webkit-text-stroke:0!important;opacity:1!important}
 `
 
-const MYROLE_SURFACE = { backgroundColor: "#F4F6F8" } // light surface (same as --surface-white)
+const MYSERVICES_SURFACE = { backgroundColor: "#F4F6F8" } // light surface (same as --surface-white)
 
-function MyRoleSection({ active }) {
+function MyServicesSection({ active }) {
   const ease = [0.16, 1, 0.3, 1]
-  const surface = MYROLE_SURFACE
+  const surface = MYSERVICES_SURFACE
   const reveal = (delay, from) => ({
     initial: { opacity: 0, ...from },
     animate: active ? { opacity: 1, x: 0, y: 0, scale: 1 } : { opacity: 0, ...from },
     transition: { duration: 0.9, ease, delay: active ? delay : 0 },
   })
   const roles = [
-    { label: "01", title: "Build the interface", text: "Turn complex ideas into clear, responsive products people enjoy using." },
-    { label: "02", title: "Connect the system", text: "Shape the frontend, APIs, data, and automation into one reliable flow." },
-    { label: "03", title: "Make it intelligent", text: "Use AI agents and practical LLM integrations to solve real problems." },
+    { label: "01", title: "Web Development", text: "Fast, responsive websites and web apps built with React, Next.js and modern tooling." },
+    { label: "02", title: "AI Agents & Automation", text: "Custom AI agents, LLM integrations and workflow automation that save real hours." },
+    { label: "03", title: "UI / UX Design", text: "Clean, intuitive interfaces designed in Figma and shipped pixel-accurate." },
   ]
 
   return (
-    <section className="myrole" style={surface}>
-      <style>{MYROLE_LIGHT_STYLES}</style>
-      <div className="myrole__grid" aria-hidden="true" />
-      <div className="myrole__orb myrole__orb--one" aria-hidden="true" />
-      <div className="myrole__orb myrole__orb--two" aria-hidden="true" />
-      <div className="myrole__layout">
-        <motion.div className="myrole__intro" {...reveal(0.1, { y: 48 })}>
-          <p className="myrole__eyebrow">THE NEXT CHAPTER</p>
-          <h2 className="myrole__title">My Role</h2>
-          <p className="myrole__lead">I work across design, code, and intelligence — turning a rough idea into a useful product that can ship.</p>
+    <section className="myservices" style={surface}>
+      <style>{MYSERVICES_LIGHT_STYLES}</style>
+      <div className="myservices__grid" aria-hidden="true" />
+      <div className="myservices__orb myservices__orb--one" aria-hidden="true" />
+      <div className="myservices__orb myservices__orb--two" aria-hidden="true" />
+      <div className="myservices__layout">
+        <motion.div className="myservices__intro" {...reveal(0.1, { y: 48 })}>
+          <p className="myservices__eyebrow">WHAT I OFFER</p>
+          <h2 className="myservices__title">My Services</h2>
+          <p className="myservices__lead">From first sketch to deployed product — here is how I can help you design, build and ship.</p>
         </motion.div>
-        <div className="myrole__cards">
+        <div className="myservices__cards">
           {roles.map((role, index) => (
-            <motion.article key={role.label} className="myrole__card" {...reveal(0.22 + index * 0.12, { y: 38 })}>
-              <span className="myrole__number">{role.label}</span>
+            <motion.article key={role.label} className="myservices__card" {...reveal(0.22 + index * 0.12, { y: 38 })}>
+              <span className="myservices__number">{role.label}</span>
               <h3>{role.title}</h3>
               <p>{role.text}</p>
             </motion.article>
           ))}
         </div>
+      </div>
+    </section>
+  )
+}
+
+// My Role: sits under About Me (About slides down to reveal it). Home colours, blurred rail on the left with the vertical label.
+const MY_ROLE = {
+  eyebrow: "CURRENT ROLE",
+  title: "Full-Stack & AI Developer",
+  text: "I design and build complete web products — from the interface people touch to the APIs, data and AI agents behind it — and take them all the way to production.",
+}
+
+function MyRoleSection({ active }) {
+  const ease = [0.16, 1, 0.3, 1]
+  const reveal = (delay) => ({
+    initial: { opacity: 0, y: 36 },
+    animate: active ? { opacity: 1, y: 0 } : { opacity: 0, y: 36 },
+    transition: { duration: 0.9, ease, delay: active ? delay : 0 },
+  })
+  return (
+    <section className="rolepage">
+      <div aria-hidden="true" className="rolepage__bg">
+        <div className="hero-bg" />
+        <div className="hero-glow" />
+        <motion.div
+          className="rolepage__orb"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: active ? 1 : 0 }}
+          transition={{ duration: 1.1, ease, delay: active ? 0.1 : 0 }}
+        />
+      </div>
+      <motion.aside
+        className="rolepage__rail"
+        aria-hidden="true"
+        initial={{ opacity: 0, x: -70 }}
+        animate={active ? { opacity: 1, x: 0 } : { opacity: 0, x: -70 }}
+        transition={{ duration: 1, ease, delay: active ? 0.15 : 0 }}
+      >
+        <motion.span
+          initial={{ opacity: 0 }}
+          animate={{ opacity: active ? 1 : 0 }}
+          transition={{ duration: 0.9, ease, delay: active ? 0.45 : 0 }}
+        >
+          MY ROLE
+        </motion.span>
+      </motion.aside>
+      <div className="rolepage__center">
+        <motion.p className="rolepage__eyebrow" {...reveal(0.2)}>{MY_ROLE.eyebrow}</motion.p>
+        <motion.h2 className="rolepage__title" {...reveal(0.32)}>{MY_ROLE.title}</motion.h2>
+        <motion.p className="rolepage__text" {...reveal(0.44)}>{MY_ROLE.text}</motion.p>
       </div>
     </section>
   )
@@ -680,43 +758,246 @@ function TechStackSection() {
   )
 }
 
-// Wavy leading edge of a curtain half, as a clip-path polygon (percent of the panel width)
-function curtainClip(amp, phase, side) {
-  const N = 26
-  const pts = []
-  for (let i = 0; i <= N; i += 1) {
-    const y = i / N
-    const w = amp * (Math.sin(y * Math.PI * 5 + phase) + 0.45 * Math.sin(y * Math.PI * 11 - phase * 1.3))
-    const x = side === "left" ? 100 + w : w
-    pts.push(`${x.toFixed(2)}% ${(y * 100).toFixed(2)}%`)
+// Project Showcase: the Tech Stack page folds into a paper plane, the plane flies down a path,
+// and the project cards walk up that path as the visitor scrolls.
+function ProjectPlaneStage({ projects, onSelect, prep, fold, flight, walk, pContact, selectedId, selectedRect }) {
+  const stageRef = useRef(null)
+  const canvasRef = useRef(null)
+  const cardRefs = useRef([])
+  const contactRef = useRef(null)
+  const items = projects.slice(0, 6)
+
+  const pageVisibility = useTransform(prep, (v) => (v <= 0.001 ? "hidden" : "visible"))
+  const contactOpacity = useTransform(pContact, [0.45, 0.9], [0, 1])
+  const contactX = useTransform(pContact, [0.3, 1], [-60, 0])
+  const wordOpacity = useTransform(flight, [0.12, 0.75], [0, 1])
+  const hintOpacity = useTransform([flight, walk], ([f, w]) => Math.max(0, Math.min(1, (f - 0.9) * 10)) * Math.max(0, 1 - w * 6))
+
+  useEffect(() => {
+    const canvas = canvasRef.current
+    const stageEl = stageRef.current
+    if (!canvas || !stageEl) return undefined
+    const scene = createPlaneScene(canvas, items.length)
+    let raf = 0
+    const dir = { last: 0, target: 0, rev: 0 } // scroll direction -> the plane turns to face the way it is travelling
+    const draw = () => {
+      raf = 0
+      const pr = prep.get()
+      const on = pr >= 0.999
+      canvas.style.visibility = on ? "visible" : "hidden"
+      const ex = pContact.get()
+      const m = flight.get() + walk.get() + ex
+      if (m > dir.last + 0.0004) dir.target = 0
+      else if (m < dir.last - 0.0004) dir.target = 1
+      dir.last = m
+      dir.rev += (dir.target - dir.rev) * 0.14
+      const turning = Math.abs(dir.target - dir.rev) > 0.004
+      if (!turning) dir.rev = dir.target
+      const wipe = on ? scene.render({ fold: fold.get(), flight: flight.get(), walk: walk.get(), exit: ex, turn: dir.rev }) : 0
+      stageEl.classList.toggle("pp-stage--exit", ex > 0.02)
+      if (turning) schedule()
+      const cEl = contactRef.current
+      if (cEl) {
+        const [cw] = scene.size
+        cEl.style.clipPath = ex <= 0 ? "inset(0 100% 0 0)" : wipe >= cw ? "none" : `inset(0 ${Math.max(0, cw - wipe)}px 0 0)`
+        cEl.style.pointerEvents = ex >= 0.98 ? "auto" : "none"
+      }
+      const layout = scene.layout
+      if (!layout) return
+      const [W, H] = scene.size
+      stageEl.style.setProperty("--pp-card-w", `${Math.round(Math.min(W * 0.42, H * 0.46))}px`)
+      const w = walk.get()
+      const walking = on && flight.get() >= 0.999
+      cardRefs.current.forEach((el, i) => {
+        if (!el) return
+        const c = cardPose(i, layout, w, W, H)
+        if (!walking || !c.visible) {
+          el.style.visibility = "hidden"
+          return
+        }
+        el.style.visibility = "visible"
+        el.style.transform = `translate3d(${c.x}px, ${c.y}px, 0) translate(-50%, -50%) rotate(${c.rot}rad) scale(${c.scale})`
+        el.style.zIndex = String(c.z)
+      })
+    }
+    const schedule = () => {
+      if (!raf) raf = requestAnimationFrame(draw)
+    }
+    const ro = new ResizeObserver(() => {
+      scene.resize()
+      schedule()
+    })
+    ro.observe(canvas)
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(() => {
+        scene.resize()
+        schedule()
+      })
+    }
+    const offs = [prep, fold, flight, walk, pContact].map((mv) => mv.on("change", schedule))
+    scene.resize()
+    schedule()
+    return () => {
+      cancelAnimationFrame(raf)
+      ro.disconnect()
+      offs.forEach((off) => off())
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [prep, fold, flight, walk, pContact, items.length])
+
+  // story-telling camera: fly to the clicked card, enlarge it and park it on one side (the description takes the other)
+  let worldStyle
+  if (selectedId && selectedRect) {
+    const vw = window.innerWidth
+    const vh = window.innerHeight
+    const cx = selectedRect.left + selectedRect.width / 2
+    const cy = selectedRect.top + selectedRect.height / 2
+    const S = Math.min((vw * 0.5) / selectedRect.width, (vh * 0.72) / selectedRect.height)
+    const tx = (cx < vw / 2 ? 0.29 : 0.71) * vw
+    const ty = vh * 0.5
+    worldStyle = { transform: `translate3d(${tx - S * cx}px, ${ty - S * cy}px, 0) scale(${S})` }
   }
-  return side === "left"
-    ? `polygon(0% 0%, ${pts.join(", ")}, 0% 100%)`
-    : `polygon(100% 0%, ${pts.join(", ")}, 100% 100%)`
+
+  return (
+    <div ref={stageRef} className={`pp-stage${selectedId ? " pp-stage--zoomed" : ""}`}>
+      <motion.div className="pp-page" style={{ visibility: pageVisibility }}>
+        <motion.div className="techstack__bgword pp-word" style={{ opacity: wordOpacity }} aria-hidden="true">
+          <span>PROJECT</span>
+          <span>SHOWCASE</span>
+        </motion.div>
+      </motion.div>
+
+      <div ref={contactRef} className="pp-contact" style={{ clipPath: "inset(0 100% 0 0)" }}>
+        <motion.div className="pp-contact__inner" style={{ opacity: contactOpacity, x: contactX }}>
+          <span className="pp-contact__eyebrow">Let&apos;s talk</span>
+          <h2 className="pp-contact__title">Contact</h2>
+          <p className="pp-contact__lead">Have a project in mind or just want to say hi? Send me a message, I&apos;ll get back to you.</p>
+          <div className="pp-contact__grid">
+            {CONTACT_LINKS.map(({ label, value, href, icon: Icon }) => (
+              <a
+                key={label}
+                className="pp-contact__item"
+                href={href}
+                target={href.startsWith("http") ? "_blank" : undefined}
+                rel={href.startsWith("http") ? "noreferrer" : undefined}
+              >
+                <span className="pp-contact__icon"><Icon aria-hidden="true" /></span>
+                <span className="pp-contact__text">
+                  <span className="pp-contact__label">{label}</span>
+                  <span className="pp-contact__value">{value}</span>
+                </span>
+              </a>
+            ))}
+          </div>
+        </motion.div>
+      </div>
+
+      <div className="pp-world" style={worldStyle}>
+      <canvas ref={canvasRef} className="pp-canvas" aria-hidden="true" />
+
+      {items.map((project, i) => (
+        <div
+          key={project.id}
+          ref={(el) => {
+            cardRefs.current[i] = el
+          }}
+          className={`pp-card${selectedId === project.id ? " is-selected" : ""}`}
+          style={{ visibility: "hidden" }}
+          role="button"
+          tabIndex={0}
+          aria-label={`Open ${project.title}`}
+          onClick={(e) => onSelect(project.id, e.currentTarget.getBoundingClientRect())}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" || e.key === " ") onSelect(project.id, e.currentTarget.getBoundingClientRect())
+          }}
+        >
+          <div className="pp-card__inner" style={{ background: PROJECT_GRADIENTS[i % PROJECT_GRADIENTS.length] }}>
+            {project.media ? (
+              project.media.isVideo ? (
+                <video className="pp-card__media" src={project.media.src} muted loop autoPlay playsInline />
+              ) : (
+                <img className="pp-card__media" src={project.media.src} alt="" draggable={false} />
+              )
+            ) : null}
+            <span className="pp-card__num">{String(i + 1).padStart(2, "0")}</span>
+            <span className="pp-card__name">{project.title}</span>
+          </div>
+        </div>
+      ))}
+
+      </div>
+
+      <motion.p className="pp-hint" style={{ opacity: hintOpacity }}>
+        Scroll down · follow the plane through the projects · click one to open it
+      </motion.p>
+    </div>
+  )
 }
 
-// Project Showcase intro: dark red, same surface as the Home section
-const SHOWCASE_DARK_STYLES = `
-.showcase-intro{background:#0f0204!important}
-`
-
-// One pinned (fixed) scene: About stays on screen -> curtain closes over it -> curtain opens on the white Projects section
+// One pinned (fixed) scene: About -> My Role -> Tech Stack -> Project Showcase intro -> projects slide up
 function PortfolioScrollScene({ image, projects }) {
   const ref = useRef(null)
+  const geometryRef = useRef(null)
   const [aboutDone, setAboutDone] = useState(false)
-  const [activeProject] = useState(0)
-  const current = projects[activeProject] ?? projects[0]
+  const [selectedId, setSelectedId] = useState(null)
+  const [selectedRect, setSelectedRect] = useState(null) // where the clicked card sits, so it can zoom from/to there
+  useEffect(() => {
+    if (!selectedId) return undefined
+    const stop = (e) => e.preventDefault()
+    window.addEventListener("wheel", stop, { passive: false })
+    window.addEventListener("touchmove", stop, { passive: false })
+    return () => {
+      window.removeEventListener("wheel", stop)
+      window.removeEventListener("touchmove", stop)
+    }
+  }, [selectedId])
+  const openProject = (id, rect) => {
+    setSelectedRect(rect)
+    setSelectedId(id)
+  }
+  const selected = projects.find((p) => p.id === selectedId) ?? null
+  const selectedIndex = selected ? projects.indexOf(selected) : 0
+
+  useEffect(() => {
+    const el = ref.current
+    if (!el) return undefined
+
+    const measure = () => {
+      const rect = el.getBoundingClientRect()
+      geometryRef.current = {
+        top: rect.top + window.scrollY,
+        h: el.offsetHeight,
+        vh: window.innerHeight,
+        span: el.offsetHeight - window.innerHeight * (1 + CONTACT_EXTRA),
+      }
+    }
+
+    measure()
+    const resizeObserver = new ResizeObserver(measure)
+    resizeObserver.observe(el)
+    window.addEventListener("resize", measure)
+    return () => {
+      resizeObserver.disconnect()
+      window.removeEventListener("resize", measure)
+    }
+  }, [])
+
+  // Escape closes the detail panel
+  useEffect(() => {
+    if (!selectedId) return undefined
+    const onKey = (e) => {
+      if (e.key === "Escape") setSelectedId(null)
+    }
+    window.addEventListener("keydown", onKey)
+    return () => window.removeEventListener("keydown", onKey)
+  }, [selectedId])
 
   const doneRef = useRef(false)
   const { scrollY: pageY } = useScroll()
 
-  // Progress is computed from the spacer's live position on every scroll (no cached measurements)
+  // Cache layout measurements so scroll updates don't force repeated layout reads.
   const clamp01 = (n) => Math.min(1, Math.max(0, n))
-  const geom = () => {
-    const el = ref.current
-    if (!el) return null
-    return { top: el.getBoundingClientRect().top + window.scrollY, h: el.offsetHeight, vh: window.innerHeight }
-  }
+  const geom = () => geometryRef.current
   // entry: the scene slides up over the gallery while the spacer approaches the top of the screen
   const entry = useTransform(pageY, (v) => {
     const g = geom()
@@ -726,13 +1007,18 @@ function PortfolioScrollScene({ image, projects }) {
   const pAll = useTransform(pageY, (v) => {
     const g = geom()
     if (!g || !doneRef.current) return 0
-    return clamp01((v - g.top) / (g.h - g.vh))
+    return clamp01((v - g.top) / g.span)
   })
-  // scene progress: About -> My Role tear -> Tech Stack -> curtain -> showcase intro
+  // contact: after the scene (pAll = 1) the plane flies across horizontally and the Contact page is wiped in
+  const pContact = useTransform(pageY, (v) => {
+    const g = geom()
+    if (!g || !doneRef.current) return 0
+    return clamp01((v - g.top - g.span) / (g.vh * CONTACT_EXTRA))
+  })
+  // scene progress: About -> My Role tear -> Tech Stack -> showcase intro
   const p = useTransform(pAll, (v) => clamp01(v * SCENE_STRETCH))
-  const roleT = useTransform(p, [0.02, 0.22], [0, 1])
-  // project wheel sliding up over the showcase intro, after a short pause on the intro
-  const q = useTransform(pAll, [0.86, 1], [0, 1])
+  const roleSlideT = useTransform(p, [0.02, 0.12], [0, 1])
+  const roleT = useTransform(p, [0.16, 0.3], [0, 1])
 
   const stageY = useTransform(entry, (v) => `${(1 - v) * 100}%`)
   const stageVisibility = useTransform(entry, (v) => (v <= 0.001 ? "hidden" : "visible"))
@@ -749,33 +1035,45 @@ function PortfolioScrollScene({ image, projects }) {
     const el = ref.current
     if (!el) return undefined
 
-    const pinTop = () => el.getBoundingClientRect().top + window.scrollY
+    const pinTop = () => geometryRef.current?.top ?? el.getBoundingClientRect().top + window.scrollY
     const atPin = () => window.scrollY >= pinTop() - 2
-    const clamp = () => {
-      const top = pinTop()
-      if (window.scrollY > top) window.scrollTo(0, top)
-    }
+    let touchY = 0
     const onWheel = (e) => {
       if (e.deltaY > 0 && atPin()) e.preventDefault()
     }
-    let touchY = 0
     const onTouchStart = (e) => {
       touchY = e.touches[0].clientY
     }
     const onTouchMove = (e) => {
       if (touchY - e.touches[0].clientY > 0 && atPin()) e.preventDefault()
     }
+    let wheelLocked = false
+    const setWheelLock = (locked) => {
+      if (wheelLocked === locked) return
+      wheelLocked = locked
+      if (locked) {
+        window.addEventListener("wheel", onWheel, { passive: false })
+        window.addEventListener("touchmove", onTouchMove, { passive: false })
+      } else {
+        window.removeEventListener("wheel", onWheel)
+        window.removeEventListener("touchmove", onTouchMove)
+      }
+    }
+    const clamp = () => {
+      const top = pinTop()
+      setWheelLock(window.scrollY >= top - 2)
+      if (window.scrollY > top) window.scrollTo(0, top)
+    }
     const onKey = (e) => {
       if (atPin() && ["ArrowDown", "PageDown", "End", " ", "Spacebar"].includes(e.key)) e.preventDefault()
     }
 
     clamp()
-    window.addEventListener("wheel", onWheel, { passive: false })
     window.addEventListener("touchstart", onTouchStart, { passive: true })
-    window.addEventListener("touchmove", onTouchMove, { passive: false })
     window.addEventListener("keydown", onKey)
     window.addEventListener("scroll", clamp, { passive: true })
     return () => {
+      setWheelLock(false)
       window.removeEventListener("wheel", onWheel)
       window.removeEventListener("touchstart", onTouchStart)
       window.removeEventListener("touchmove", onTouchMove)
@@ -784,51 +1082,54 @@ function PortfolioScrollScene({ image, projects }) {
     }
   }, [aboutDone])
 
-  // 1) About tears open to reveal My Role (0.02 -> 0.22)
-  // 2) circle mask grows from the top-left corner and reveals Tech Stack (0.28 -> 0.50)
-  const circleT = useTransform(p, [0.28, 0.5], [0, 1])
+  // 1) About slides down to reveal My Role (0.02 -> 0.12), then the paper tears open on My Services (0.16 -> 0.30)
+  // 2) circle mask grows from the top-left corner and reveals Tech Stack (0.34 -> 0.54)
+  const circleT = useTransform(p, [0.34, 0.54], [0, 1])
   const techClip = useTransform(circleT, (t) => {
     const r = t * Math.hypot(window.innerWidth, window.innerHeight) * 1.05
     return `circle(${r}px at 0px 0px)`
   })
-  const techVisibility = useTransform(circleT, (t) => (t <= 0.001 ? "hidden" : "visible"))
+  // 3) Tech Stack shrinks into a sheet of paper (0.43 -> 0.47), folds into a plane (0.47 -> 0.61),
+  //    the plane flies down the path (0.61 -> 0.78), then the project cards walk up it (0.78 -> 1)
+  const prep = useTransform(pAll, [0.43, 0.47], [0, 1])
+  const fold = useTransform(pAll, [0.47, 0.61], [0, 1])
+  const flight = useTransform(pAll, [0.61, 0.78], [0, 1])
+  const walkRaw = useTransform(pAll, [0.78, 1], [0, 1])
+  const walk = useSpring(walkRaw, { stiffness: 90, damping: 24, mass: 0.7, restDelta: 0.0005 })
+  const sheetScale = useTransform(prep, (v) => 1 - (1 - SHEET_SCALE) * v)
+  const sheetY = useTransform(prep, (v) => (SHEET_CY - 0.5) * window.innerHeight * v)
+  const sheetRadius = useTransform(prep, (v) => `${v * 16}px`)
+  const sheetShadow = useTransform(prep, (v) => `0 ${28 * v}px ${70 * v}px -12px rgba(70,45,0,${0.34 * v})`)
+  const tFade = useTransform(prep, [0, 0.6], [0, 1])
+  const techVisibility = useTransform([circleT, prep], ([c, pr]) => (c <= 0.001 || pr >= 0.999 ? "hidden" : "visible"))
   const ringSize = useTransform(circleT, (t) => `${t * Math.hypot(window.innerWidth, window.innerHeight) * 2.1}px`)
   const ringOpacity = useTransform(circleT, [0, 0.05, 0.9, 1], [0, 1, 1, 0])
 
-  // 3) curtain closes over Tech Stack (0.66 -> 0.80), then opens on Projects (0.84 -> 1)
-  const KEYS = [0.66, 0.8, 0.84, 1]
-  const leftX = useTransform(p, KEYS, ["-100%", "0%", "0%", "-100%"])
-  const rightX = useTransform(p, KEYS, ["100%", "0%", "0%", "100%"])
-  const labelOpacity = useTransform(p, [0.74, 0.8, 0.84, 0.9], [0, 1, 1, 0])
-  const rodOpacity = useTransform(p, [0.64, 0.7, 0.96, 1], [0, 1, 1, 0])
-
-  // fabric: folds gather while the curtain is open and spread out when it is shut, and drift as it moves
-  const pleatNum = useTransform(p, KEYS, [2.4, 7, 7, 2.4])
-  const pleat = useTransform(pleatNum, (n) => `${n}vw`)
-  const shiftL = useTransform(p, KEYS, ["-6vw", "0vw", "0vw", "-6vw"])
-  const shiftR = useTransform(p, KEYS, ["6vw", "0vw", "0vw", "6vw"])
-
-  // wavy edge: ripples hardest while moving, settles to a soft wave when shut
-  const amp = useTransform(p, [0, 0.66, 0.72, 0.8, 0.84, 0.9, 1], [0, 0, 5, 1.2, 1.2, 5, 0])
-  const clipL = useTransform([amp, p], ([a, v]) => curtainClip(a, v * 60, "left"))
-  const clipR = useTransform([amp, p], ([a, v]) => curtainClip(a, v * 60, "right"))
-
-  // projects sit hidden under the closed curtain and are shown only once it is fully shut
-  const projectsOpacity = useTransform(p, [0.81, 0.84], [0, 1])
-  const projectsVisibility = useTransform(p, (v) => (v < 0.81 ? "hidden" : "visible"))
-  const projectsScale = useTransform(p, [0.84, 1], [0.94, 1])
-  const markScale = useTransform(q, [0, 1], [1, 1.25])
-  const wheelY = useTransform(q, (v) => `${(1 - v) * 100}%`)
-  const wheelVisibility = useTransform(q, (v) => (v <= 0.001 ? "hidden" : "visible"))
-
-  // Once the curtain starts opening on the Project Showcase intro, the page takes over by itself:
-  // it glides straight on, with no pause, so the projects slide up. No scrolling needed.
-  // Scrolling is locked while it runs, and it re-arms when the visitor scrolls back up.
+  // Leaving Tech Stack, the page takes over by itself: the sheet shrinks, folds into a plane and flies down the path.
+  // Scrolling is locked while it runs, then the visitor scrolls to walk the projects up the path.
   useEffect(() => {
-    const st = { armed: true, busy: false, timer: 0, safety: 0, raf: 0 }
-    const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2)
+    const st = { armed: true, busy: false, inputBlocked: false, timer: 0, safety: 0, raf: 0 }
+    const ease = (t) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2)
+    const block = (e) => e.preventDefault()
+    const blockKey = (e) => {
+      if (["ArrowDown", "ArrowUp", "PageDown", "PageUp", "End", "Home", " ", "Spacebar"].includes(e.key)) e.preventDefault()
+    }
+    const setInputBlocked = (blocked) => {
+      if (st.inputBlocked === blocked) return
+      st.inputBlocked = blocked
+      if (blocked) {
+        window.addEventListener("wheel", block, { passive: false })
+        window.addEventListener("touchmove", block, { passive: false })
+        window.addEventListener("keydown", blockKey)
+      } else {
+        window.removeEventListener("wheel", block)
+        window.removeEventListener("touchmove", block)
+        window.removeEventListener("keydown", blockKey)
+      }
+    }
     const finish = () => {
       st.busy = false
+      setInputBlocked(false)
       clearTimeout(st.safety)
     }
     const run = (from, to, dur, done) => {
@@ -851,15 +1152,15 @@ function PortfolioScrollScene({ image, projects }) {
         finish()
         return
       }
-      const endY = g.top + g.h - g.vh // projects fully slid up
+      const range = g.span
+      const endY = g.top + range * 0.78 // the plane has landed; the cards are about to walk
       const from = window.scrollY
-      st.safety = window.setTimeout(finish, 9000)
-      // one continuous glide, no pause: the intro opens and the projects slide up right away
+      st.safety = window.setTimeout(finish, 11000)
       if (endY - from < 4) finish()
-      else run(from, endY, 3000, finish)
+      else run(from, endY, 6400, finish)
     }
     const onProgress = (v) => {
-      if (v < 0.5) {
+      if (v < 0.37) {
         if (st.timer || st.raf) {
           clearTimeout(st.timer)
           cancelAnimationFrame(st.raf)
@@ -870,31 +1171,94 @@ function PortfolioScrollScene({ image, projects }) {
         st.armed = true
         return
       }
-      // 0.56 = curtain has just closed and begins to open on the intro
-      if (v >= 0.56 && st.armed && !st.busy) {
+      // 0.40 = the visitor has started to scroll on from Tech Stack
+      if (v >= 0.4 && v < 0.78 && st.armed && !st.busy) {
         st.armed = false
         st.busy = true
+        setInputBlocked(true)
         start()
       }
     }
     const unsub = pAll.on("change", onProgress)
-    const block = (e) => {
-      if (st.busy) e.preventDefault()
-    }
-    const blockKey = (e) => {
-      if (st.busy && ["ArrowDown", "ArrowUp", "PageDown", "PageUp", "End", "Home", " ", "Spacebar"].includes(e.key)) e.preventDefault()
-    }
-    window.addEventListener("wheel", block, { passive: false })
-    window.addEventListener("touchmove", block, { passive: false })
-    window.addEventListener("keydown", blockKey)
     return () => {
       unsub()
       clearTimeout(st.timer)
       clearTimeout(st.safety)
       cancelAnimationFrame(st.raf)
+      setInputBlocked(false)
       window.removeEventListener("wheel", block)
       window.removeEventListener("touchmove", block)
       window.removeEventListener("keydown", blockKey)
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pAll])
+
+  // After About Me, the page navigates by itself down to My Role and waits there:
+  // the paper only starts to tear once the visitor scrolls on from My Role.
+  useEffect(() => {
+    const st = { armed: true, busy: false, raf: 0, safety: 0 }
+    const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2)
+    const block = (e) => e.preventDefault()
+    const blockKey = (e) => {
+      if (["ArrowDown", "ArrowUp", "PageDown", "PageUp", "End", "Home", " ", "Spacebar"].includes(e.key)) e.preventDefault()
+    }
+    const lock = (on) => {
+      const m = on ? "addEventListener" : "removeEventListener"
+      window[m]("wheel", block, { passive: false })
+      window[m]("touchmove", block, { passive: false })
+      window[m]("keydown", blockKey)
+    }
+    const finish = () => {
+      if (st.busy) lock(false)
+      st.busy = false
+      clearTimeout(st.safety)
+    }
+    const TARGET_P = 0.14 // My Role fully shown, paper not torn yet (the tear starts at 0.16)
+    const start = () => {
+      const g = geom()
+      if (!g) {
+        finish()
+        return
+      }
+      const to = g.top + g.span * (TARGET_P / SCENE_STRETCH)
+      const from = window.scrollY
+      if (to - from < 4) {
+        finish()
+        return
+      }
+      st.safety = window.setTimeout(finish, 6000)
+      const t0 = performance.now()
+      const tick = (now) => {
+        const t = Math.min(1, (now - t0) / 1500)
+        window.scrollTo({ top: from + (to - from) * ease(t), behavior: "instant" })
+        if (t < 1) {
+          st.raf = requestAnimationFrame(tick)
+        } else {
+          st.raf = 0
+          finish()
+        }
+      }
+      st.raf = requestAnimationFrame(tick)
+    }
+    const unsub = pAll.on("change", (v) => {
+      if (v < 0.008) {
+        st.armed = true
+        return
+      }
+      if (v >= 0.016 && st.armed && !st.busy) {
+        st.armed = false
+        if (v < TARGET_P / SCENE_STRETCH - 0.004) {
+          st.busy = true
+          lock(true)
+          start()
+        }
+      }
+    })
+    return () => {
+      unsub()
+      cancelAnimationFrame(st.raf)
+      clearTimeout(st.safety)
+      if (st.busy) lock(false)
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pAll])
@@ -903,11 +1267,14 @@ function PortfolioScrollScene({ image, projects }) {
     <div ref={ref} className="curtain-wrap">
       <motion.div className="curtain-stage" style={{ y: stageY, visibility: stageVisibility }}>
         <div className="stage-about">
-          <AboutSlider image={image} onDoneChange={setAboutDone} tearProgress={roleT} />
+          <AboutSlider image={image} onDoneChange={setAboutDone} slideProgress={roleSlideT} tearProgress={roleT} />
         </div>
 
         {/* Tech Stack: revealed by a circle growing from the top-left corner */}
-        <motion.div className="techstack-layer" style={{ clipPath: techClip, visibility: techVisibility }}>
+        <motion.div
+          className="techstack-layer"
+          style={{ clipPath: techClip, visibility: techVisibility, scale: sheetScale, y: sheetY, borderRadius: sheetRadius, boxShadow: sheetShadow, "--tfade": tFade }}
+        >
           <TechStackSection />
         </motion.div>
         <motion.div
@@ -916,95 +1283,45 @@ function PortfolioScrollScene({ image, projects }) {
           aria-hidden="true"
         />
 
-        <motion.div className="curtain curtain--left" style={{ x: leftX }} aria-hidden="true">
-          <motion.div className="curtain__cloth" style={{ clipPath: clipL, "--pleat": pleat, "--shift": shiftL }}>
-            <motion.span className="curtain__label curtain__label--left" style={{ opacity: labelOpacity }}>
-              SELECTED
-            </motion.span>
-          </motion.div>
-        </motion.div>
-        <motion.div className="curtain curtain--right" style={{ x: rightX }} aria-hidden="true">
-          <motion.div className="curtain__cloth" style={{ clipPath: clipR, "--pleat": pleat, "--shift": shiftR }}>
-            <motion.span className="curtain__label curtain__label--right" style={{ opacity: labelOpacity }}>
-              WORK
-            </motion.span>
-          </motion.div>
-        </motion.div>
-        <motion.div className="curtain-rod" style={{ opacity: rodOpacity }} aria-hidden="true" />
 
-        {/* 1) white "Project Showcase" intro with a centered textmark */}
-        <motion.section className="showcase-intro" style={{ opacity: projectsOpacity, visibility: projectsVisibility, scale: projectsScale }}>
-          <style>{SHOWCASE_DARK_STYLES}</style>
-          <div aria-hidden="true" style={{ position: "absolute", inset: 0, zIndex: -1, overflow: "hidden", pointerEvents: "none", background: "#0f0204" }}>
-            <div className="hero-bg" />
-            <div className="hero-glow" />
-          </div>
-          <motion.h2 className="showcase-intro__mark" style={{ scale: markScale }}>
-            <span>PROJECT</span>
-            <span>SHOWCASE</span>
-          </motion.h2>
-        </motion.section>
+        {/* Project Showcase: desk, folding paper plane, path and the walking project cards */}
+        <ProjectPlaneStage projects={projects} onSelect={openProject} selectedId={selectedId} selectedRect={selectedRect} pContact={pContact} prep={prep} fold={fold} flight={flight} walk={walk} />
 
-        {/* 2) project wheel: slides up over the intro while scrolling */}
-        <motion.section className="projects-white" style={{ y: wheelY, visibility: wheelVisibility }}>
-          <div className="projects-white__bgword" aria-hidden="true">PROJECTS</div>
-
-          <header className="projects-white__head">
-            <p className="projects-white__eyebrow">Selected Work</p>
-            <h2 className="projects-white__title">Projects</h2>
-          </header>
-
-          {/* background follows the active project */}
-          <div className="projects-white__bg" aria-hidden="true">
-            <AnimatePresence initial={false}>
-              <motion.div
-                key={current.id}
-                className="projects-bg__layer"
-                style={{ background: PROJECT_GRADIENTS[activeProject % PROJECT_GRADIENTS.length] }}
-                initial={{ opacity: 0, scale: 1.08 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0 }}
-                transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
-              >
-                {current.media ? (
-                  current.media.isVideo ? (
-                    <video src={current.media.src} muted loop autoPlay playsInline />
-                  ) : (
-                    <img src={current.media.src} alt="" />
-                  )
-                ) : null}
-              </motion.div>
-            </AnimatePresence>
-            <div className="projects-bg__shade" />
-          </div>
-
-          <div className="projects-stage">
-            <div className="projects-stage__detail">
-              <AnimatePresence mode="wait" initial={false}>
-                <motion.div
-                  key={current.id}
-                  initial={{ opacity: 0, y: 24 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -16 }}
-                  transition={{ duration: 0.35, ease: "easeOut" }}
+        {/* project details */}
+        <section className="projects-white projects-white--stack pp-layer">
+          {/* story-telling detail: the camera flies to the card, the description sits beside it (no modal) */}
+          <AnimatePresence>
+            {selected && selectedRect && (() => {
+              const cardOnLeft = selectedRect.left + selectedRect.width / 2 < window.innerWidth / 2
+              return (
+                <motion.aside
+                  key="pp-story"
+                  className={`pp-story ${cardOnLeft ? "pp-story--right" : "pp-story--left"}`}
+                  aria-label={selected.title}
+                  initial={{ opacity: 0, x: cardOnLeft ? 70 : -70 }}
+                  animate={{ opacity: 1, x: 0, transition: { delay: 0.65, duration: 0.7, ease: [0.16, 1, 0.3, 1] } }}
+                  exit={{ opacity: 0, transition: { duration: 0.15 } }}
                 >
                   <span className="projects-detail__meta">
-                    {String(activeProject + 1).padStart(2, "0")} / {String(projects.length).padStart(2, "0")} · {current.year} · {current.status}
+                    {String(selectedIndex + 1).padStart(2, "0")} / {String(projects.length).padStart(2, "0")} · {selected.year} · {selected.status}
                   </span>
-                  <h3 className="projects-detail__title">{current.title}</h3>
-                  <p className="projects-detail__desc">{current.description}</p>
+                  <h3 className="projects-detail__title">{selected.title}</h3>
+                  <p className="projects-detail__desc">{selected.description}</p>
                   <div className="projects-detail__stack">
-                    {current.stack.map((StackIcon, i) => (
-                      <span key={`${current.id}-s-${i}`} className="projects-detail__chip">
+                    {selected.stack.map((StackIcon, i) => (
+                      <span key={`${selected.id}-s-${i}`} className="projects-detail__chip">
                         <StackIcon aria-hidden="true" />
                       </span>
                     ))}
                   </div>
-                </motion.div>
-              </AnimatePresence>
-            </div>
-          </div>
-        </motion.section>
+                  <button type="button" className="pp-story__back" onClick={() => setSelectedId(null)}>
+                    ← Back to projects
+                  </button>
+                </motion.aside>
+              )
+            })()}
+          </AnimatePresence>
+        </section>
       </motion.div>
     </div>
   )
@@ -1063,10 +1380,14 @@ const PAPER_FIBER_TEXTURE =
 
 const TEAR_LAYER = { position: "absolute", inset: 0, pointerEvents: "none" }
 
-// Name section -> automatic About slide -> scroll-driven tear -> My Role
-function AboutSlider({ image, onDoneChange, tearProgress: rawTear }) {
+// Name section -> automatic About slide -> About slides down onto My Role -> scroll-driven tear -> My Services
+function AboutSlider({ image, onDoneChange, slideProgress: rawSlide, tearProgress: rawTear }) {
   // spring-smoothed scroll progress: the paper keeps tearing a moment after the wheel stops, never steps
   const tearProgress = useSpring(rawTear, { stiffness: 80, damping: 26, mass: 0.6, restDelta: 0.0004 })
+  const slideProgress = useSpring(rawSlide, { stiffness: 80, damping: 26, mass: 0.6, restDelta: 0.0004 })
+  const trackY = useTransform(slideProgress, (v) => `${-v * 50}%`) // the 200%-tall column moves up one screen
+  const aboutVisibility = useTransform(slideProgress, (v) => (v >= 0.999 ? "hidden" : "visible"))
+  const [roleShown, setRoleShown] = useState(false)
   const ref = useRef(null)
   const inView = useInView(ref, { amount: 0.6 })
   const [slid, setSlid] = useState(false)
@@ -1104,8 +1425,12 @@ function AboutSlider({ image, onDoneChange, tearProgress: rawTear }) {
 
   useEffect(() => {
     const unsub = tearProgress.on("change", (t) => setRoleActive(t > 0.12))
-    return unsub
-  }, [tearProgress])
+    const unsubSlide = slideProgress.on("change", (v) => setRoleShown(v > 0.85))
+    return () => {
+      unsub()
+      unsubSlide()
+    }
+  }, [tearProgress, slideProgress])
 
   useEffect(() => {
     if (!inView) {
@@ -1128,9 +1453,9 @@ function AboutSlider({ image, onDoneChange, tearProgress: rawTear }) {
 
   return (
     <div ref={ref} className="about-slider">
-      {/* 1. bottom: My Role, revealed through the hole */}
+      {/* 1. bottom: My Services, revealed through the hole */}
       <motion.div style={{ ...TEAR_LAYER, zIndex: 1, visibility: roleVisibility, pointerEvents: "auto" }}>
-        <MyRoleSection active={roleActive} />
+        <MyServicesSection active={roleActive} />
       </motion.div>
 
       {/* 2. shadow the rim casts onto My Role */}
@@ -1164,13 +1489,23 @@ function AboutSlider({ image, onDoneChange, tearProgress: rawTear }) {
         }}
       >
         <motion.div style={{ position: "absolute", inset: 0, overflow: "hidden", ...paperBg, clipPath: clipPaper, scale: paperLift }}>
-          <motion.div
-            className="about-slider__track"
-            animate={{ x: slid ? "-50%" : "0%" }}
-            transition={{ duration: 1.1, ease: [0.77, 0, 0.175, 1] }}
-          >
-            <AboutNameSection image={image} />
-            <AboutMeSection active={slid} />
+          {/* About Me on top, My Role right below it: scrolling carries the view downward from one to the other */}
+          <motion.div style={{ position: "absolute", left: 0, top: 0, width: "100%", height: "200%", y: trackY }}>
+            <motion.div
+              style={{ position: "relative", width: "100%", height: "50%", overflow: "hidden", ...paperBg, visibility: aboutVisibility }}
+            >
+              <motion.div
+                className="about-slider__track"
+                animate={{ x: slid ? "-50%" : "0%" }}
+                transition={{ duration: 1.1, ease: [0.77, 0, 0.175, 1] }}
+              >
+                <AboutNameSection image={image} />
+                <AboutMeSection active={slid} />
+              </motion.div>
+            </motion.div>
+            <div style={{ position: "relative", width: "100%", height: "50%" }}>
+              <MyRoleSection active={roleShown} />
+            </div>
           </motion.div>
         </motion.div>
       </motion.div>
@@ -1291,7 +1626,7 @@ function App() {
   ]
 
   const projects = useMemo(() => {
-    const items = Array.from({ length: 6 }).map((_, index) => {
+    const items = Array.from({ length: 7 }).map((_, index) => {
       const media = projectMedia.length
         ? projectMedia[index % projectMedia.length]
         : null
