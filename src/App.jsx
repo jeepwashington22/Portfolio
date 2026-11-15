@@ -371,18 +371,27 @@ const CONTACT_LINKS = [
 ]
 const ABOUT_SLIDE_DELAY_MS = 800
 // slide (1.1s) + About Me pop-in (~2s) after the slide starts
-const ABOUT_DONE_DELAY_MS = 1600
+const ABOUT_CONTENT_DELAY_MS = 900 // About Me content waits for the slide to land (animating both at once was the lag)
+const ABOUT_DONE_DELAY_MS = 2600
 // The About text is split into two separate descriptions: top-right and bottom-left
 const ABOUT_QUOTES = {
   topRight: {
     label: "WHO I AM",
-    text:
-      "I'm a CS student who fell in love with building things people actually use. I specialize in frontend-focused full-stack development — turning ideas into scalable, user-friendly web apps using React, TypeScript, Node.js, and Tailwind CSS.",
+    text: [
+      "An IT student with a dream to chase,",
+      "I turn bold ideas into a real-world place.",
+      "With React and TypeScript by my side,",
+      "I build for people with passion and pride.",
+    ],
   },
   bottomLeft: {
     label: "WHAT I BUILD",
-    text:
-      "I've shipped real client projects including a completed content management system (CMS) and an e-commerce platform. I also build and implement AI agents powered by LLMs, integrating OpenAI and Gemini APIs to create intelligent, context-aware web experiences that solve real problems.",
+    text: [
+      "From a spark in my mind to a screen that's alive,",
+      "I build apps with purpose that help folks thrive.",
+      "A CMS, a store, and AI agents too,",
+      "ideas made real — that's what I do.",
+    ],
   },
 }
 const ABOUT_MARQUEE = ["FRONTEND", "FULL-STACK", "AI AGENTS", "REACT", "TYPESCRIPT", "LLM", "UI / UX"]
@@ -404,7 +413,7 @@ const ABOUT_ME_STYLES = `
   box-shadow:0 0 140px 24px rgba(255,26,0,.32),inset 0 -40px 110px rgba(110,0,0,.55);
   animation:abm-float 9s ease-in-out infinite}
 .abm__circle::after{content:"";position:absolute;inset:0;border-radius:50%;
-  background:radial-gradient(circle at 50% 70%,rgba(255,190,140,.38),transparent 46%);mix-blend-mode:screen}
+  background:radial-gradient(circle at 50% 70%,rgba(255,190,140,.38),transparent 46%);}
 @keyframes abm-float{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-1.6vh) scale(1.018)}}
 
 /* centered title under the circle */
@@ -433,6 +442,8 @@ const ABOUT_ME_STYLES = `
 .abm__quote--bl{padding-left:1.1rem;border-left:2px solid rgba(255,70,50,.5)}
 .abm__mask{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.12em;margin-bottom:-.12em}
 .abm__word{display:inline-block;will-change:transform}
+.abm__line{display:block}
+.abm__circleWrap,.abm__marquee{will-change:transform}
 
 /* endlessly gliding ticker */
 .abm__marquee{position:absolute;left:0;right:0;top:44%;z-index:0;overflow:hidden;white-space:nowrap;pointer-events:none;transform:translateY(-50%);
@@ -458,21 +469,30 @@ const ABOUT_ME_STYLES = `
 // text that rises word by word out of a mask
 function GlideWords({ text, active, start = 0 }) {
   const ease = [0.16, 1, 0.3, 1]
+  const lines = Array.isArray(text) ? text : [text]
+  let n = 0
   return (
     <p className="abm__text">
-      {text.split(" ").map((word, i) => (
-        <Fragment key={`${word}-${i}`}>
-          <span className="abm__mask">
-            <motion.span
-              className="abm__word"
-              initial={{ y: "120%", opacity: 0 }}
-              animate={active ? { y: "0%", opacity: 1 } : { y: "120%", opacity: 0 }}
-              transition={{ duration: 0.95, ease, delay: active ? start + i * 0.026 : 0 }}
-            >
-              {word}
-            </motion.span>
-          </span>{" "}
-        </Fragment>
+      {lines.map((line, li) => (
+        <span key={li} className="abm__line">
+          {line.split(" ").map((word, i) => {
+            const idx = n++
+            return (
+              <Fragment key={`${word}-${i}`}>
+                <span className="abm__mask">
+                  <motion.span
+                    className="abm__word"
+                    initial={{ y: "120%", opacity: 0 }}
+                    animate={active ? { y: "0%", opacity: 1 } : { y: "120%", opacity: 0 }}
+                    transition={{ duration: 0.8, ease, delay: active ? start + idx * 0.05 : 0 }}
+                  >
+                    {word}
+                  </motion.span>
+                </span>{" "}
+              </Fragment>
+            )
+          })}
+        </span>
       ))}
     </p>
   )
@@ -482,10 +502,8 @@ function AboutMeSection({ active }) {
   const ease = [0.16, 1, 0.3, 1]
   // everything glides in with a soft blur-to-sharp, and replays whenever the page is shown again
   const glide = (from, delay, duration = 1.25) => ({
-    initial: { opacity: 0, filter: "blur(12px)", ...from },
-    animate: active
-      ? { opacity: 1, filter: "blur(0px)", x: 0, y: 0, scale: 1 }
-      : { opacity: 0, filter: "blur(12px)", ...from },
+    initial: { opacity: 0, ...from },
+    animate: active ? { opacity: 1, x: 0, y: 0, scale: 1 } : { opacity: 0, ...from },
     transition: { duration, ease, delay: active ? delay : 0 },
   })
 
@@ -794,6 +812,7 @@ function ProjectPlaneStage({ projects, onSelect, prep, fold, flight, walk, pCont
       const turning = Math.abs(dir.target - dir.rev) > 0.004
       if (!turning) dir.rev = dir.target
       const wipe = on ? scene.render({ fold: fold.get(), flight: flight.get(), walk: walk.get(), exit: ex, turn: dir.rev }) : 0
+      stageEl.style.setProperty("--pp-walk", walk.get().toFixed(4))
       stageEl.classList.toggle("pp-stage--exit", ex > 0.02)
       if (turning) schedule()
       const cEl = contactRef.current
@@ -861,6 +880,11 @@ function ProjectPlaneStage({ projects, onSelect, prep, fold, flight, walk, pCont
   return (
     <div ref={stageRef} className={`pp-stage${selectedId ? " pp-stage--zoomed" : ""}`}>
       <motion.div className="pp-page" style={{ visibility: pageVisibility }}>
+        <div className="pp-clouds" aria-hidden="true">
+          <div className="pp-clouds__layer pp-clouds__layer--far"><i /></div>
+          <div className="pp-clouds__layer pp-clouds__layer--mid"><i /></div>
+          <div className="pp-clouds__layer pp-clouds__layer--near"><i /></div>
+        </div>
         <motion.div className="techstack__bgword pp-word" style={{ opacity: wordOpacity }} aria-hidden="true">
           <span>PROJECT</span>
           <span>SHOWCASE</span>
@@ -1195,8 +1219,10 @@ function PortfolioScrollScene({ image, projects }) {
 
   // After About Me, the page navigates by itself down to My Role and waits there:
   // the paper only starts to tear once the visitor scrolls on from My Role.
+  // Scrolling back up from My Role glides smoothly back to About Me and stops there (About Me shows first,
+  // and only a further scroll up goes on to the section above).
   useEffect(() => {
-    const st = { armed: true, busy: false, raf: 0, safety: 0 }
+    const st = { armed: true, busy: false, raf: 0, safety: 0, armedBack: false, last: 0, idle: 0 }
     const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2)
     const block = (e) => e.preventDefault()
     const blockKey = (e) => {
@@ -1240,7 +1266,53 @@ function PortfolioScrollScene({ image, projects }) {
       }
       st.raf = requestAnimationFrame(tick)
     }
+    const REST = TARGET_P / SCENE_STRETCH // pAll where My Role rests
+    const startBack = () => {
+      const g = geom()
+      if (!g) {
+        finish()
+        return
+      }
+      const to = g.top + 1 // About Me fully shown
+      const from = window.scrollY
+      if (from - to < 4) {
+        finish()
+        return
+      }
+      st.safety = window.setTimeout(finish, 6000)
+      const t0 = performance.now()
+      const tick = (now) => {
+        const t = Math.min(1, (now - t0) / 1300)
+        window.scrollTo({ top: from + (to - from) * ease(t), behavior: "instant" })
+        if (t < 1) {
+          st.raf = requestAnimationFrame(tick)
+        } else {
+          st.raf = 0
+          finish()
+        }
+      }
+      st.raf = requestAnimationFrame(tick)
+    }
     const unsub = pAll.on("change", (v) => {
+      const goingUp = v < st.last - 0.00002
+      st.last = v
+      // the back-glide is only armed once the visitor has actually rested on My Role
+      if (v >= REST - 0.012 && v <= REST + 0.004) {
+        clearTimeout(st.idle)
+        st.idle = window.setTimeout(() => {
+          st.armedBack = true
+        }, 300)
+      } else {
+        clearTimeout(st.idle)
+        if (v > REST + 0.01) st.armedBack = false
+      }
+      if (goingUp && st.armedBack && !st.busy && v < REST - 0.002 && v > 0.006) {
+        st.armedBack = false
+        st.busy = true
+        lock(true)
+        startBack()
+        return
+      }
       if (v < 0.008) {
         st.armed = true
         return
@@ -1258,6 +1330,7 @@ function PortfolioScrollScene({ image, projects }) {
       unsub()
       cancelAnimationFrame(st.raf)
       clearTimeout(st.safety)
+      clearTimeout(st.idle)
       if (st.busy) lock(false)
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -1391,6 +1464,7 @@ function AboutSlider({ image, onDoneChange, slideProgress: rawSlide, tearProgres
   const ref = useRef(null)
   const inView = useInView(ref, { amount: 0.6 })
   const [slid, setSlid] = useState(false)
+  const [contentOn, setContentOn] = useState(false)
   const [roleActive, setRoleActive] = useState(false)
   const [paperBg, setPaperBg] = useState({ backgroundColor: "#0b0b0d" })
 
@@ -1422,6 +1496,7 @@ function AboutSlider({ image, onDoneChange, slideProgress: rawSlide, tearProgres
   const roleVisibility = useTransform(tearProgress, (t) => (t <= 0.001 ? "hidden" : "visible"))
   // the paper lifts a touch while it rips
   const paperLift = useTransform(tearProgress, [0, 0.5, 1], [1, 1.012, 1.03])
+  const paperShadow = useTransform(tearProgress, (t) => (t > 0.002 ? "drop-shadow(0 8px 18px rgba(0,0,0,0.5))" : "none"))
 
   useEffect(() => {
     const unsub = tearProgress.on("change", (t) => setRoleActive(t > 0.12))
@@ -1440,6 +1515,15 @@ function AboutSlider({ image, onDoneChange, slideProgress: rawSlide, tearProgres
     const timer = setTimeout(() => setSlid(true), ABOUT_SLIDE_DELAY_MS)
     return () => clearTimeout(timer)
   }, [inView])
+
+  useEffect(() => {
+    if (!slid) {
+      setContentOn(false)
+      return undefined
+    }
+    const timer = setTimeout(() => setContentOn(true), ABOUT_CONTENT_DELAY_MS)
+    return () => clearTimeout(timer)
+  }, [slid])
 
   // "done" = the slide to About Me finished and its content popped in
   useEffect(() => {
@@ -1485,7 +1569,7 @@ function AboutSlider({ image, onDoneChange, slideProgress: rawSlide, tearProgres
           ...TEAR_LAYER,
           zIndex: 4,
           visibility: paperVisibility,
-          filter: "drop-shadow(0 8px 18px rgba(0,0,0,0.5))",
+          filter: paperShadow,
         }}
       >
         <motion.div style={{ position: "absolute", inset: 0, overflow: "hidden", ...paperBg, clipPath: clipPaper, scale: paperLift }}>
@@ -1500,7 +1584,7 @@ function AboutSlider({ image, onDoneChange, slideProgress: rawSlide, tearProgres
                 transition={{ duration: 1.1, ease: [0.77, 0, 0.175, 1] }}
               >
                 <AboutNameSection image={image} />
-                <AboutMeSection active={slid} />
+                <AboutMeSection active={contentOn} />
               </motion.div>
             </motion.div>
             <div style={{ position: "relative", width: "100%", height: "50%" }}>
@@ -2102,7 +2186,7 @@ function App() {
                 </p>
                 <div className={"mt-4 rounded-2xl p-5 backdrop-blur-md transition-colors duration-500 " + themeClasses.card}>
                   <p className={"max-w-11/12 text-sm leading-relaxed text-justify transition-colors duration-500 " + themeClasses.text.muted}>
-                   I'm a CS student who fell in love with building things people actually use. I specialize in frontend-focused full-stack development — turning ideas into scalable, user-friendly web apps using React, TypeScript, Node.js, and Tailwind CSS. I've shipped real client projects including a completed content management system (CMS) and an e-commerce platform. I also build and implement AI agents powered by LLMs, integrating OpenAI and Gemini APIs to create intelligent, context-aware web experiences that solve real problems.
+                   I'm an IT student who fell in love with building things people actually use. I specialize in frontend-focused full-stack development — turning ideas into scalable, user-friendly web apps using React, TypeScript, Node.js, and Tailwind CSS. I've shipped real client projects including a completed content management system (CMS) and an e-commerce platform. I also build and implement AI agents powered by LLMs, integrating OpenAI and Gemini APIs to create intelligent, context-aware web experiences that solve real problems.
 
 
                   </p>

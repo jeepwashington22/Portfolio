@@ -1836,7 +1836,7 @@
 .pp-canvas {
 	position: absolute;
 	inset: 0;
-	z-index: 2;
+	z-index: 5000; /* the plane flies in front of the project cards (their z-index is their y position) */
 	width: 100%;
 	height: 100%;
 	pointer-events: none;
@@ -2003,3 +2003,59 @@
 .pp-contact__text { display: flex; flex-direction: column; min-width: 0; }
 .pp-contact__label { font-size: 0.68rem; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: rgba(26, 18, 5, 0.5); }
 .pp-contact__value { font-size: 0.95rem; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Clouds drifting behind the projects; each layer also moves up with the scroll for depth */
+.pp-clouds { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.pp-clouds__layer { position: absolute; left: 0; width: 100%; will-change: transform; }
+.pp-clouds__layer i {
+	position: absolute;
+	left: 0;
+	top: 0;
+	width: 200%;
+	height: 100%;
+	background-repeat: repeat-x;
+	background-size: 50% 100%;
+	animation: ppCloudDrift linear infinite;
+}
+.pp-clouds__layer--far { top: 4%; height: 34%; transform: translateY(calc(var(--pp-walk, 0) * -90px)); }
+.pp-clouds__layer--far i {
+	opacity: 0.16;
+	filter: blur(18px);
+	animation-duration: 140s;
+	background-image:
+		radial-gradient(ellipse 9% 34% at 10% 60%, #ffd9d9, transparent 70%),
+		radial-gradient(ellipse 12% 40% at 24% 45%, #ffd9d9, transparent 70%),
+		radial-gradient(ellipse 8% 30% at 36% 62%, #ffd9d9, transparent 70%),
+		radial-gradient(ellipse 13% 42% at 62% 50%, #ffd9d9, transparent 70%),
+		radial-gradient(ellipse 9% 32% at 80% 58%, #ffd9d9, transparent 70%);
+}
+.pp-clouds__layer--mid { top: 34%; height: 34%; transform: translateY(calc(var(--pp-walk, 0) * -220px)); }
+.pp-clouds__layer--mid i {
+	opacity: 0.2;
+	filter: blur(14px);
+	animation-duration: 95s;
+	animation-direction: reverse;
+	background-image:
+		radial-gradient(ellipse 10% 36% at 8% 50%, #fff1f1, transparent 70%),
+		radial-gradient(ellipse 14% 44% at 20% 56%, #fff1f1, transparent 70%),
+		radial-gradient(ellipse 9% 32% at 33% 46%, #fff1f1, transparent 70%),
+		radial-gradient(ellipse 12% 40% at 70% 54%, #fff1f1, transparent 70%),
+		radial-gradient(ellipse 10% 34% at 88% 48%, #fff1f1, transparent 70%);
+}
+.pp-clouds__layer--near { top: 62%; height: 38%; transform: translateY(calc(var(--pp-walk, 0) * -420px)); }
+.pp-clouds__layer--near i {
+	opacity: 0.26;
+	filter: blur(10px);
+	animation-duration: 70s;
+	background-image:
+		radial-gradient(ellipse 11% 38% at 14% 55%, #fff, transparent 70%),
+		radial-gradient(ellipse 15% 46% at 28% 50%, #fff, transparent 70%),
+		radial-gradient(ellipse 10% 34% at 44% 60%, #fff, transparent 70%),
+		radial-gradient(ellipse 13% 42% at 66% 52%, #fff, transparent 70%),
+		radial-gradient(ellipse 11% 36% at 90% 58%, #fff, transparent 70%);
+}
+@keyframes ppCloudDrift { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+@media (prefers-reduced-motion: reduce) { .pp-clouds__layer i { animation: none; } }
+
+/* smoother About slide: keep the sliding track on its own GPU layer */
+.about-slider__track { transform: translateZ(0); backface-visibility: hidden; }
