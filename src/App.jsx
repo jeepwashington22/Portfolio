@@ -70,7 +70,7 @@ import profilePic from "./assets/profilepicc.png"
 import { createPlaneScene, cardPose, SHEET_SCALE, SHEET_CY } from "./planeScene"
 
 const projectMediaMap = import.meta.glob(
-  "./assets/projectImages/*.{jpg,jpeg,png,webp,mp4}",
+  "./assets/projectImages/**/*.{jpg,jpeg,png,webp,mp4}",
   { eager: true, import: "default" },
 )
 
@@ -81,7 +81,54 @@ const projectMedia = Object.entries(projectMediaMap)
     isVideo: path.toLowerCase().endsWith(".mp4"),
   }))
   .sort((a, b) => a.path.localeCompare(b.path))
-  const servicesData = [
+
+const getProjectMedia = (folder) =>
+  projectMedia.filter(({ path }) =>
+    path.toLowerCase().includes(`/projectimages/${folder.toLowerCase()}/`),
+  )
+
+const getProjectCover = (folder, filename) =>
+  getProjectMedia(folder).find(({ path }) =>
+    path.toLowerCase().endsWith(`/${filename.toLowerCase()}`),
+  ) ?? null
+
+const projectItems = [
+  {
+    id: "ark-industries",
+    title: "Ark Industries",
+    category: "ERP Management System",
+    status: "Completed",
+    description:
+      "An ERP platform for managing employee schedules, time logs, attendance, and day-to-day operations.",
+    media: getProjectMedia("Ark"),
+    cover: getProjectCover("Ark", "ark1.png"),
+    stack: ["Supabase", "React", "Express", "GoDaddy", "Node.js"],
+  },
+  {
+    id: "bawat-pieza",
+    title: "BawatPieza",
+    category: "Kinetic Energy Platform",
+    status: "Completed",
+    description:
+      "A showcase and e-commerce experience for energy-harvesting floor tiles, with product and mechanism views.",
+    media: getProjectMedia("BawatPieza"),
+    cover: getProjectCover("BawatPieza", "bawatpieza1.png"),
+    stack: ["Next.js", "Supabase", "React Native", "Redis", "Python", "TypeScript", "Vercel", "Railway"],
+  },
+  {
+    id: "nutriplan",
+    title: "NutriPlan",
+    category: "Nutrition & Meal Planning",
+    status: "Completed",
+    description:
+      "A nutrition-focused website featuring meal inspiration, recipes, and helpful food and nutrition information.",
+    media: getProjectMedia("Nutriplan"),
+    cover: getProjectCover("Nutriplan", "nutriplan1.jpg"),
+    stack: ["HTML", "CSS", "JavaScript"],
+  },
+]
+
+const servicesData = [
   {
     id: "frontend",
     label: "Frontend Web",
@@ -919,35 +966,38 @@ function ProjectPlaneStage({ projects, onSelect, prep, fold, flight, walk, pCont
       <div className="pp-world" style={worldStyle}>
       <canvas ref={canvasRef} className="pp-canvas" aria-hidden="true" />
 
-      {items.map((project, i) => (
-        <div
-          key={project.id}
-          ref={(el) => {
-            cardRefs.current[i] = el
-          }}
-          className={`pp-card${selectedId === project.id ? " is-selected" : ""}`}
-          style={{ visibility: "hidden" }}
-          role="button"
-          tabIndex={0}
-          aria-label={`Open ${project.title}`}
-          onClick={(e) => onSelect(project.id, e.currentTarget.getBoundingClientRect())}
-          onKeyDown={(e) => {
-            if (e.key === "Enter" || e.key === " ") onSelect(project.id, e.currentTarget.getBoundingClientRect())
-          }}
-        >
-          <div className="pp-card__inner" style={{ background: PROJECT_GRADIENTS[i % PROJECT_GRADIENTS.length] }}>
-            {project.media ? (
-              project.media.isVideo ? (
-                <video className="pp-card__media" src={project.media.src} muted loop autoPlay playsInline />
-              ) : (
-                <img className="pp-card__media" src={project.media.src} alt="" draggable={false} />
-              )
-            ) : null}
-            <span className="pp-card__num">{String(i + 1).padStart(2, "0")}</span>
-            <span className="pp-card__name">{project.title}</span>
+      {items.map((project, i) => {
+        const media = project.cover ?? project.media?.[0]
+        return (
+          <div
+            key={project.id}
+            ref={(el) => {
+              cardRefs.current[i] = el
+            }}
+            className={`pp-card${selectedId === project.id ? " is-selected" : ""}`}
+            style={{ visibility: "hidden" }}
+            role="button"
+            tabIndex={0}
+            aria-label={`Open ${project.title}`}
+            onClick={(e) => onSelect(project.id, e.currentTarget.getBoundingClientRect())}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" || e.key === " ") onSelect(project.id, e.currentTarget.getBoundingClientRect())
+            }}
+          >
+            <div className="pp-card__inner" style={{ background: PROJECT_GRADIENTS[i % PROJECT_GRADIENTS.length] }}>
+              {media ? (
+                media.isVideo ? (
+                  <video className="pp-card__media" src={media.src} muted loop autoPlay playsInline />
+                ) : (
+                  <img className="pp-card__media" src={media.src} alt="" draggable={false} />
+                )
+              ) : null}
+              <span className="pp-card__num">{String(i + 1).padStart(2, "0")}</span>
+              <span className="pp-card__name">{project.title}</span>
+            </div>
           </div>
-        </div>
-      ))}
+        )
+      })}
 
       </div>
 
@@ -959,7 +1009,7 @@ function ProjectPlaneStage({ projects, onSelect, prep, fold, flight, walk, pCont
 }
 
 // One pinned (fixed) scene: About -> My Role -> Tech Stack -> Project Showcase intro -> projects slide up
-function PortfolioScrollScene({ image, projects }) {
+function PortfolioScrollScene({ image, projects, onOpenProjectGallery }) {
   const ref = useRef(null)
   const geometryRef = useRef(null)
   const [aboutDone, setAboutDone] = useState(false)
@@ -967,7 +1017,10 @@ function PortfolioScrollScene({ image, projects }) {
   const [selectedRect, setSelectedRect] = useState(null) // where the clicked card sits, so it can zoom from/to there
   useEffect(() => {
     if (!selectedId) return undefined
-    const stop = (e) => e.preventDefault()
+    const stop = (e) => {
+      if (e.target instanceof Element && e.target.closest(".project-gallery-dialog")) return
+      e.preventDefault()
+    }
     window.addEventListener("wheel", stop, { passive: false })
     window.addEventListener("touchmove", stop, { passive: false })
     return () => {
@@ -1376,17 +1429,25 @@ function PortfolioScrollScene({ image, projects }) {
                   exit={{ opacity: 0, transition: { duration: 0.15 } }}
                 >
                   <span className="projects-detail__meta">
-                    {String(selectedIndex + 1).padStart(2, "0")} / {String(projects.length).padStart(2, "0")} · {selected.year} · {selected.status}
+                    {String(selectedIndex + 1).padStart(2, "0")} / {String(projects.length).padStart(2, "0")} · {selected.category} · {selected.status}
                   </span>
                   <h3 className="projects-detail__title">{selected.title}</h3>
                   <p className="projects-detail__desc">{selected.description}</p>
                   <div className="projects-detail__stack">
-                    {selected.stack.map((StackIcon, i) => (
-                      <span key={`${selected.id}-s-${i}`} className="projects-detail__chip">
-                        <StackIcon aria-hidden="true" />
+                    {selected.stack.map((technology) => (
+                      <span key={`${selected.id}-${technology}`} className="projects-detail__chip">
+                        {technology}
                       </span>
                     ))}
                   </div>
+                  <button
+                    type="button"
+                    className="pp-story__back"
+                    onClick={() => onOpenProjectGallery(selected)}
+                    aria-label={`View images and tech stack for ${selected.title}`}
+                  >
+                    View more · {selected.media.length} images
+                  </button>
                   <button type="button" className="pp-story__back" onClick={() => setSelectedId(null)}>
                     ← Back to projects
                   </button>
@@ -1602,8 +1663,20 @@ function App() {
   const [heroIn, setHeroIn] = useState(false)
   const [isSidebarOpen, setIsSidebarOpen] = useState(false)
   const [projectQuery, setProjectQuery] = useState("")
-  const [projectSort, setProjectSort] = useState("newest")
+  const [projectSort, setProjectSort] = useState("asc")
+  const [selectedProjectGallery, setSelectedProjectGallery] = useState(null)
   const mainScrollRef = useRef(null)
+  useEffect(() => {
+    if (!selectedProjectGallery) return undefined
+
+    const handleEscape = (event) => {
+      if (event.key === "Escape") setSelectedProjectGallery(null)
+    }
+
+    window.addEventListener("keydown", handleEscape)
+    return () => window.removeEventListener("keydown", handleEscape)
+  }, [selectedProjectGallery])
+
   // Scroll-driven transition: home zooms in -> small circle grows -> gallery section is revealed.
   // The effect runs over the first 200vh of scroll (the spacer below is 300vh tall).
   const { scrollY: pageScrollY } = useScroll()
@@ -1710,35 +1783,20 @@ function App() {
   ]
 
   const projects = useMemo(() => {
-    const items = Array.from({ length: 7 }).map((_, index) => {
-      const media = projectMedia.length
-        ? projectMedia[index % projectMedia.length]
-        : null
-
-      return {
-        id: `project-${index + 1}`,
-        title: index === 0 ? "ResQWave" : `Project ${index + 1}`,
-        status: "Completed",
-        featured: index === 1,
-        description:
-          "A modern, responsive web app built with a focus on clean UI, performance, and scalable architecture.",
-        media,
-        stack: [SiReact, SiTypescript, SiTailwindcss, SiNodedotjs, SiMongodb, SiGithub],
-        year: 2026 - (index % 3),
-      }
-    })
-
     const q = projectQuery.trim().toLowerCase()
     const filtered = q
-      ? items.filter(
+      ? projectItems.filter(
           (p) =>
             p.title.toLowerCase().includes(q) ||
-            p.description.toLowerCase().includes(q),
+            p.description.toLowerCase().includes(q) ||
+            p.category.toLowerCase().includes(q),
         )
-      : items
+      : projectItems
 
     const sorted = [...filtered].sort((a, b) =>
-      projectSort === "oldest" ? a.year - b.year : b.year - a.year,
+      projectSort === "desc"
+        ? b.title.localeCompare(a.title)
+        : a.title.localeCompare(b.title),
     )
 
     return sorted
@@ -1839,7 +1897,11 @@ function App() {
             </div>
 
             {/* About me: slides in under the gallery once the transition is done */}
-            <PortfolioScrollScene image={profilePic} projects={projects} />
+            <PortfolioScrollScene
+              image={profilePic}
+              projects={projects}
+              onOpenProjectGallery={setSelectedProjectGallery}
+            />
 
             {SHOW_REST_OF_PAGE ? (
             <>
@@ -2298,10 +2360,10 @@ function App() {
                       value={projectSort}
                       onChange={(e) => setProjectSort(e.target.value)}
                       className={"rounded-xl px-3 py-2 text-sm outline-none backdrop-blur-md transition-colors duration-500 " + themeClasses.input}
-                      aria-label="Sort"
+                      aria-label="Sort projects"
                     >
-                      <option value="newest">Newest First</option>
-                      <option value="oldest">Oldest First</option>
+                      <option value="asc">A to Z</option>
+                      <option value="desc">Z to A</option>
                     </select>
                   </div>
                 </div>
@@ -2317,11 +2379,11 @@ function App() {
                     >
                       <article className="flex h-full w-full flex-col overflow-hidden">
                         <div className="relative aspect-[16/9] bg-zinc-950/40">
-                          {project.media ? (
-                            project.media.isVideo ? (
+                          {project.cover ? (
+                            project.cover.isVideo ? (
                               <video
                                 className="h-full w-full object-cover opacity-70"
-                                src={project.media.src}
+                                src={project.cover.src}
                                 muted
                                 loop
                                 playsInline
@@ -2329,7 +2391,7 @@ function App() {
                               />
                             ) : (
                               <img
-                                src={project.media.src}
+                                src={project.cover.src}
                                 alt={project.title}
                                 className="h-full w-full object-cover opacity-70"
                                 loading="lazy"
@@ -2344,11 +2406,6 @@ function App() {
                             <span className="rounded-full border border-white/10 bg-zinc-950/35 px-2.5 py-1 text-[10px] font-semibold text-zinc-200">
                               {project.status}
                             </span>
-                            {project.featured ? (
-                              <span className="rounded-full border border-blue-500/25 bg-blue-500/10 px-2.5 py-1 text-[10px] font-semibold text-blue-300">
-                                Featured
-                              </span>
-                            ) : null}
                           </div>
 
                           <div className="absolute inset-0 grid place-items-center">
@@ -2364,7 +2421,7 @@ function App() {
                               <p className="truncate text-sm font-semibold text-zinc-100">
                                 {project.title}
                               </p>
-                              <p className="mt-1 text-xs text-zinc-400">{project.year}</p>
+                              <p className="mt-1 text-xs text-zinc-400">{project.category}</p>
                             </div>
                           </div>
 
@@ -2372,23 +2429,23 @@ function App() {
                             <p className="leading-relaxed">{project.description}</p>
                           </div>
 
-                          <div className="mt-4 flex flex-wrap gap-2">
-                            {project.stack.map((StackIcon, i) => (
-                              <div
-                                key={`${project.id}-stack-${i}`}
-                                className="grid h-8 w-8 place-items-center rounded-xl border border-zinc-800/80 bg-zinc-950/15"
-                                title="Tech"
-                                aria-label="Tech"
-                              >
-                                <StackIcon className="h-4 w-4 text-zinc-200" aria-hidden="true" />
-                              </div>
-                            ))}
-                          </div>
+                          <button
+                            type="button"
+                            onClick={() => setSelectedProjectGallery(project)}
+                            className="mt-5 inline-flex items-center gap-2 rounded-xl border border-zinc-700 bg-zinc-900/60 px-4 py-2 text-sm font-semibold text-zinc-100 transition-colors hover:border-blue-400/60 hover:bg-zinc-800"
+                            aria-label={`View all ${project.media.length} images for ${project.title}`}
+                          >
+                            View more
+                            <span className="text-xs font-medium text-zinc-400">
+                              ({project.media.length} images)
+                            </span>
+                          </button>
                         </div>
                       </article>
                     </GlareHover>
                   ))}
                 </section>
+
               </div>
             </>
           ) : activeTab === "About" ? (
@@ -2549,6 +2606,98 @@ function App() {
         })}
       </div>
     </div>
+      <AnimatePresence>
+        {selectedProjectGallery ? (
+          <motion.div
+            className="project-gallery-dialog fixed inset-0 z-[100] flex items-center justify-center bg-black/80 p-4 backdrop-blur-md sm:p-8"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={() => setSelectedProjectGallery(null)}
+          >
+            <motion.section
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="project-gallery-title"
+              className="max-h-[90vh] w-full max-w-6xl overflow-y-auto rounded-3xl border border-zinc-700 bg-zinc-950 p-5 text-zinc-100 shadow-2xl sm:p-7"
+              initial={{ y: 20, scale: 0.98 }}
+              animate={{ y: 0, scale: 1 }}
+              exit={{ y: 20, scale: 0.98 }}
+              onClick={(event) => event.stopPropagation()}
+            >
+              <header className="mb-5 flex items-start justify-between gap-4">
+                <div>
+                  <p className="text-xs font-semibold uppercase tracking-[0.2em] text-blue-300">
+                    Project gallery
+                  </p>
+                  <h2
+                    id="project-gallery-title"
+                    className="mt-1 text-xl font-semibold sm:text-2xl"
+                  >
+                    {selectedProjectGallery.title}
+                  </h2>
+                  <p className="mt-1 text-sm text-zinc-400">
+                    {selectedProjectGallery.media.length} project images
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setSelectedProjectGallery(null)}
+                  className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-zinc-700 bg-zinc-900 text-zinc-200 transition-colors hover:bg-zinc-800"
+                  aria-label="Close project gallery"
+                >
+                  <X className="h-5 w-5" aria-hidden="true" />
+                </button>
+              </header>
+
+              <section className="mb-6">
+                <h3 className="mb-3 text-sm font-semibold uppercase tracking-wider text-zinc-300">
+                  Tech stack
+                </h3>
+                <div className="flex flex-wrap gap-2">
+                  {selectedProjectGallery.stack.map((technology) => (
+                    <span
+                      key={`${selectedProjectGallery.id}-${technology}`}
+                      className="rounded-full border border-zinc-700 bg-zinc-900 px-3 py-1.5 text-sm text-zinc-200"
+                    >
+                      {technology}
+                    </span>
+                  ))}
+                </div>
+              </section>
+
+              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                {selectedProjectGallery.media.map((media, index) => (
+                  <figure
+                    key={media.path}
+                    className="overflow-hidden rounded-2xl border border-zinc-800 bg-zinc-900/70"
+                  >
+                    {media.isVideo ? (
+                      <video
+                        src={media.src}
+                        controls
+                        playsInline
+                        className="aspect-video w-full object-cover"
+                      />
+                    ) : (
+                      <img
+                        src={media.src}
+                        alt={`${selectedProjectGallery.title} screenshot ${index + 1}`}
+                        className="aspect-video w-full object-cover"
+                        loading="lazy"
+                        decoding="async"
+                      />
+                    )}
+                    <figcaption className="px-3 py-2 text-xs text-zinc-400">
+                      Image {index + 1} of {selectedProjectGallery.media.length}
+                    </figcaption>
+                  </figure>
+                ))}
+              </div>
+            </motion.section>
+          </motion.div>
+        ) : null}
+      </AnimatePresence>
             </>
             ) : null}
     </>
