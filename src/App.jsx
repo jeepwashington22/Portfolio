@@ -67,6 +67,7 @@ import preloaderImage2 from "./assets/image2_porfolio.jpg"
 import preloaderImage3 from "./assets/image3_porfolio.jpg"
 import preloaderImage4 from "./assets/image4_porfolio.jpg"
 import profilePic from "./assets/profilepicc.png"
+import cvFile from "./assets/Jeffrey_Bonina_CV.pdf"
 import { createPlaneScene, cardPose, SHEET_SCALE, SHEET_CY } from "./planeScene"
 
 const projectMediaMap = import.meta.glob(
@@ -441,6 +442,18 @@ const ABOUT_QUOTES = {
     ],
   },
 }
+// built = every distinct project listed on the page; shipped = the ones that are live or marked completed
+const ABOUT_STATS = (() => {
+  const built = new Set([...projectItems.map((p) => p.id), ...resumeProjects.map((p) => p.id)])
+  const shipped = new Set([
+    ...projectItems.filter((p) => p.status === "Completed").map((p) => p.id),
+    ...resumeProjects.filter((p) => p.link).map((p) => p.id),
+  ])
+  return [
+    { value: shipped.size, label: "Shipped projects" },
+    { value: built.size, label: "Projects built" },
+  ]
+})()
 const ABOUT_MARQUEE = ["FRONTEND", "FULL-STACK", "AI AGENTS", "REACT", "TYPESCRIPT", "LLM", "UI / UX"]
 
 // Poster-style About Me: centered glowing red circle, light serif + heavy red sans title, gliding text
@@ -492,6 +505,13 @@ const ABOUT_ME_STYLES = `
 .abm__line{display:block}
 .abm__circleWrap,.abm__marquee{will-change:transform}
 
+/* shipped-work stats, bottom-right */
+.abm__stats{position:absolute;z-index:3;right:clamp(1.2rem,4vw,4.5rem);bottom:9vh;display:flex;gap:clamp(1.2rem,2.4vw,2.6rem);
+  padding-right:1.1rem;border-right:2px solid rgba(255,70,50,.5);text-align:right}
+.abm__stat{display:flex;flex-direction:column;align-items:flex-end}
+.abm__statNum{font-weight:900;font-size:clamp(2.2rem,4.4vw,4.6rem);line-height:.95;letter-spacing:-.03em;color:#ff1f12}
+.abm__statLabel{margin-top:.5rem;font-size:.62rem;font-weight:800;letter-spacing:.3em;color:#ff4a36;text-transform:uppercase}
+
 /* endlessly gliding ticker */
 .abm__marquee{position:absolute;left:0;right:0;top:44%;z-index:0;overflow:hidden;white-space:nowrap;pointer-events:none;transform:translateY(-50%);
   -webkit-mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
@@ -508,6 +528,8 @@ const ABOUT_ME_STYLES = `
   .abm__id{order:3}
   .abm__quote{width:auto;order:4}
   .abm__quote--bl{order:5}
+  .abm__stats{position:relative;right:auto;bottom:auto;order:6;align-self:flex-start;padding-right:0;border-right:0;text-align:left}
+  .abm__stat{align-items:flex-start}
   .abm__marquee{display:none}
 }
 @media (prefers-reduced-motion:reduce){.abm__circle,.abm__marqueeTrack{animation:none}}
@@ -602,6 +624,16 @@ function AboutMeSection({ active }) {
         <GlideWords text={ABOUT_QUOTES.bottomLeft.text} active={active} start={1.6} />
       </div>
 
+      {/* bottom-right: shipped work */}
+      <motion.div className="abm__stats" {...glide({ x: 80 }, 1.5)}>
+        {ABOUT_STATS.map(({ value, label }) => (
+          <div className="abm__stat" key={label}>
+            <span className="abm__statNum">{String(value).padStart(2, "0")}</span>
+            <span className="abm__statLabel">{label}</span>
+          </div>
+        ))}
+      </motion.div>
+
       {/* centered title */}
       <h2 className="abm__headline">
         <motion.span className="abm__serif" {...glide({ x: -140 }, 0.35)}>
@@ -615,6 +647,143 @@ function AboutMeSection({ active }) {
   )
 }
 
+// ---------- SVG symbols used by My Role and My Services ----------
+const svgProps = {
+  viewBox: "0 0 64 64",
+  fill: "none",
+  stroke: "currentColor",
+  strokeWidth: 2.6,
+  strokeLinecap: "round",
+  strokeLinejoin: "round",
+  "aria-hidden": "true",
+}
+
+// screen with code brackets sitting on two server racks
+function FullStackIcon() {
+  return (
+    <svg {...svgProps}>
+      <rect x="6" y="6" width="52" height="30" rx="5" />
+      <path d="M25 15l-8 9 8 9M39 15l8 9-8 9" />
+      <path d="M35 14l-6 20" />
+      <rect x="6" y="41" width="52" height="8" rx="2.5" />
+      <rect x="6" y="52" width="52" height="8" rx="2.5" />
+      <circle cx="14" cy="45" r="1.7" fill="currentColor" stroke="none" />
+      <circle cx="14" cy="56" r="1.7" fill="currentColor" stroke="none" />
+      <path d="M44 45h8M44 56h8" />
+    </svg>
+  )
+}
+
+// processor chip with a spark of intelligence in the middle
+function AiSpecialistIcon() {
+  return (
+    <svg {...svgProps}>
+      <rect x="16" y="16" width="32" height="32" rx="7" />
+      <path d="M24 8v8M32 8v8M40 8v8M24 48v8M32 48v8M40 48v8M8 24h8M8 32h8M8 40h8M48 24h8M48 32h8M48 40h8" />
+      <path d="M32 23l3 6.2 6.2 2.8-6.2 2.8L32 41l-3-6.2L22.8 32l6.2-2.8z" fill="currentColor" />
+    </svg>
+  )
+}
+
+// isometric layers = a complete stack
+function LayersIcon() {
+  return (
+    <svg {...svgProps}>
+      <path d="M32 7L7 20l25 13 25-13z" />
+      <path d="M7 32l25 13 25-13" />
+      <path d="M7 44l25 13 25-13" />
+    </svg>
+  )
+}
+
+// friendly agent / robot head
+function AgentIcon() {
+  return (
+    <svg {...svgProps}>
+      <rect x="12" y="21" width="40" height="30" rx="10" />
+      <path d="M32 21v-8" />
+      <circle cx="32" cy="9" r="3.4" />
+      <circle cx="23.5" cy="35" r="4" fill="currentColor" stroke="none" />
+      <circle cx="40.5" cy="35" r="4" fill="currentColor" stroke="none" />
+      <path d="M25 44.5h14" />
+      <path d="M6 31v10M58 31v10" />
+    </svg>
+  )
+}
+
+// ---------- 3D (isometric) SVG symbols for My Role ----------
+// Full-stack: a PC with code on its screen
+function FullStack3D() {
+  return (
+    <svg viewBox="0 0 200 200" aria-hidden="true">
+      <defs>
+        <linearGradient id="fs3-top" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#ffe28a" /><stop offset="1" stopColor="#f7b500" /></linearGradient>
+        <linearGradient id="fs3-left" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#f7b500" /><stop offset="1" stopColor="#c77700" /></linearGradient>
+        <linearGradient id="fs3-right" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#b25a00" /><stop offset="1" stopColor="#6e3000" /></linearGradient>
+        <linearGradient id="fs3-screen" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#2a1a08" /><stop offset="1" stopColor="#120a03" /></linearGradient>
+        <linearGradient id="fs3-glyph" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#fff" /><stop offset="1" stopColor="#ffd35a" /></linearGradient>
+      </defs>
+      <ellipse cx="100" cy="190" rx="62" ry="7" fill="rgba(0,0,0,.4)" />
+
+      {/* stand */}
+      <path d="M70 176L100 190V196L70 182Z" fill="url(#fs3-left)" />
+      <path d="M100 190L130 176V182L100 196Z" fill="url(#fs3-right)" />
+      <path d="M100 165L130 176L100 188L70 176Z" fill="url(#fs3-top)" stroke="rgba(255,255,255,.5)" strokeWidth="1" strokeLinejoin="round" />
+      <rect x="92" y="138" width="16" height="32" fill="url(#fs3-left)" />
+
+      {/* monitor body with depth */}
+      <path d="M28 36L40 28H182L172 36Z" fill="url(#fs3-top)" />
+      <path d="M172 36L182 28V132L172 140Z" fill="url(#fs3-right)" />
+      <rect x="28" y="36" width="144" height="104" rx="9" fill="url(#fs3-left)" stroke="rgba(255,255,255,.5)" strokeWidth="1" />
+      <rect x="36" y="44" width="128" height="80" rx="5" fill="url(#fs3-screen)" />
+      <circle cx="100" cy="132" r="2.4" fill="#fff6d6" />
+
+      {/* code on the screen */}
+      <path d="M48 56h22" stroke="#ffd35a" strokeWidth="3" strokeLinecap="round" />
+      <path d="M76 56h30" stroke="#fff" strokeWidth="3" strokeLinecap="round" opacity=".85" />
+      <path d="M58 70h34" stroke="#fff" strokeWidth="3" strokeLinecap="round" opacity=".6" />
+      <path d="M98 70h14" stroke="#ffd35a" strokeWidth="3" strokeLinecap="round" />
+      <path d="M58 84h16" stroke="#ff9f43" strokeWidth="3" strokeLinecap="round" />
+      <path d="M80 84h30" stroke="#fff" strokeWidth="3" strokeLinecap="round" opacity=".6" />
+      <path d="M48 98h12" stroke="#ffd35a" strokeWidth="3" strokeLinecap="round" />
+      <path d="M66 98h28" stroke="#fff" strokeWidth="3" strokeLinecap="round" opacity=".85" />
+      <rect x="48" y="108" width="5" height="9" rx="1" fill="#fff" />
+      <path d="M134 72l-10 13 10 13M156 72l10 13-10 13M149 68l-8 34" fill="none" stroke="url(#fs3-glyph)" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  )
+}
+
+// AI specialist: an isometric processor chip with a spark in its core, orbit ring and floating star
+function Ai3D() {
+  const pinsL = [0.15, 0.35, 0.55, 0.75].map((t) => [40 + 60 * t, 122 + 30 * t])
+  const pinsR = [0.25, 0.45, 0.65, 0.85].map((t) => [100 + 60 * t, 152 - 30 * t])
+  return (
+    <svg viewBox="0 0 200 200" aria-hidden="true">
+      <defs>
+        <linearGradient id="ai3-top" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#ffa597" /><stop offset="1" stopColor="#ff5a46" /></linearGradient>
+        <linearGradient id="ai3-left" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#ff5a46" /><stop offset="1" stopColor="#c42b1c" /></linearGradient>
+        <linearGradient id="ai3-right" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#a81f12" /><stop offset="1" stopColor="#5e0d07" /></linearGradient>
+        <linearGradient id="ai3-core" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#3a0b07" /><stop offset="1" stopColor="#7a1a10" /></linearGradient>
+        <radialGradient id="ai3-spark"><stop offset="0" stopColor="#fff" /><stop offset="1" stopColor="#ffd35a" /></radialGradient>
+      </defs>
+      <ellipse cx="100" cy="176" rx="68" ry="9" fill="rgba(0,0,0,.45)" />
+      <ellipse className="role3d__ring" cx="100" cy="104" rx="86" ry="34" fill="none" stroke="rgba(255,150,130,.55)" strokeWidth="1.6" strokeDasharray="5 7" />
+      {pinsL.map(([x, y], i) => <path key={`l${i}`} d={`M${x} ${y}V${y + 11}`} stroke="#f7b500" strokeWidth="4.5" strokeLinecap="round" />)}
+      {pinsR.map(([x, y], i) => <path key={`r${i}`} d={`M${x} ${y}V${y + 11}`} stroke="#c98a00" strokeWidth="4.5" strokeLinecap="round" />)}
+      <path d="M40 100L100 130V152L40 122Z" fill="url(#ai3-left)" />
+      <path d="M100 130L160 100V122L100 152Z" fill="url(#ai3-right)" />
+      <path d="M100 70L160 100L100 130L40 100Z" fill="url(#ai3-top)" stroke="rgba(255,255,255,.6)" strokeWidth="1" strokeLinejoin="round" />
+      <path d="M100 82L136 100L100 118L64 100Z" fill="url(#ai3-core)" stroke="#f7b500" strokeWidth="1.6" strokeLinejoin="round" />
+      <path d="M100 86L104.5 96L115 100L104.5 104L100 114L95.5 104L85 100L95.5 96Z" fill="url(#ai3-spark)" />
+      <path d="M16 104A86 34 0 0 0 184 104" fill="none" stroke="rgba(255,170,150,.75)" strokeWidth="1.8" strokeDasharray="5 7" />
+      <g className="role3d__float">
+        <path d="M100 18L104 30L116 34L104 38L100 50L96 38L84 34L96 30Z" fill="url(#ai3-spark)" />
+        <circle cx="132" cy="26" r="2.6" fill="#ffd35a" /><circle cx="70" cy="44" r="2" fill="#ffb3a6" />
+      </g>
+    </svg>
+  )
+}
+
 // Light theme for My Services (matches the Tech Stack page). Scoped to .myservices and written to beat App.css.
 const MYSERVICES_LIGHT_STYLES = `
 .myservices{color:#14161c;background-color:#F4F6F8!important;
@@ -624,33 +793,76 @@ const MYSERVICES_LIGHT_STYLES = `
   -webkit-mask-image:radial-gradient(70% 70% at 50% 50%,#000 30%,transparent 100%);mask-image:radial-gradient(70% 70% at 50% 50%,#000 30%,transparent 100%)}
 .myservices__orb{background:radial-gradient(circle,rgba(139,92,246,.22),transparent 68%)!important;filter:blur(36px)!important;mix-blend-mode:normal!important;opacity:1!important}
 .myservices__eyebrow{color:#7c3aed!important}
-.myservices__title{color:#0b0c10!important;text-shadow:none!important;-webkit-text-fill-color:#0b0c10!important;background:none!important}
-.myservices__lead{color:#4b5160!important}
-.myservices__card{background:#fff!important;border:1px solid rgba(20,22,28,.09)!important;
-  box-shadow:0 18px 40px -22px rgba(20,22,28,.28),0 2px 6px rgba(20,22,28,.05)!important;backdrop-filter:none!important}
-.myservices__card h3{color:#0b0c10!important}
-.myservices__card p{color:#5a6070!important}
+.myservices__title{color:#0b0c10!important;text-shadow:none!important;-webkit-text-fill-color:#0b0c10!important;background:none!important;
+  font-size:clamp(1.8rem,4vw,3.6rem)!important;margin:.3rem 0 .5rem!important}
+.myservices__lead{color:#4b5160!important;max-width:38rem!important;font-size:clamp(.78rem,1vw,.95rem)!important}
+
+/* full-bleed: header floats on top, the two services cover the left and right half of the page */
+.myservices__layout{position:absolute!important;inset:0;display:block!important;width:100%!important;max-width:none!important;gap:0!important}
+.myservices__intro{position:absolute;z-index:3;top:clamp(1rem,4.5vh,2.6rem);left:0;right:0;display:flex;flex-direction:column;align-items:center;text-align:center;pointer-events:none}
+.myservices__cards{position:absolute;inset:0;display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:0!important;max-height:none!important;overflow:visible!important}
+
+.myservices__card{position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;overflow:hidden;
+  background:linear-gradient(160deg,rgba(124,58,237,.11),rgba(124,58,237,.02) 62%)!important;border:0!important;border-radius:0!important;
+  box-shadow:none!important;backdrop-filter:none!important;padding:clamp(7.5rem,24vh,12rem) clamp(1.5rem,5vw,6rem) clamp(2rem,6vh,4rem)!important}
+.myservices__card--b{background:linear-gradient(200deg,rgba(14,165,233,.15),rgba(14,165,233,.02) 62%)!important;border-left:1px solid rgba(20,22,28,.08)!important}
+.myservices__card::after{content:"";position:absolute;right:-8%;bottom:-18%;width:70%;aspect-ratio:1;border-radius:50%;
+  background:radial-gradient(circle,rgba(124,58,237,.16),transparent 70%);pointer-events:none}
+.myservices__card--b::after{background:radial-gradient(circle,rgba(14,165,233,.2),transparent 70%)}
+.myservices__card>*{position:relative;z-index:1}
+.myservices__top{display:flex;flex-direction:column;align-items:flex-start;gap:.9rem}
+.myservices__icon{display:grid;place-items:center;width:clamp(4rem,min(8vw,13vh),6.5rem);aspect-ratio:1;color:#7c3aed;background:none!important;border:0!important;box-shadow:none!important}
+.myservices__card--b .myservices__icon{color:#0284c7}
+.myservices__icon svg{width:100%;height:100%}
+.myservices__card h3{color:#0b0c10!important;font-size:clamp(1.5rem,3vw,2.8rem)!important;margin:clamp(.7rem,2vh,1.2rem) 0 .5rem!important;line-height:1.1}
+.myservices__card p{color:#5a6070!important;max-width:34rem!important}
 .myservices__number{color:#7c3aed!important;-webkit-text-stroke:0!important;opacity:1!important}
+.myservices__card--b .myservices__number{color:#0284c7!important}
+.myservices__tags{list-style:none;display:flex;flex-wrap:wrap;gap:.45rem;margin:clamp(.8rem,2vh,1.3rem) 0 0;padding:0}
+.myservices__tags li{font-size:.72rem;font-weight:600;padding:.32rem .72rem;border-radius:999px;background:rgba(20,22,28,.05);color:#3d4352;border:1px solid rgba(20,22,28,.08)}
+
+@media (max-width:800px){
+  .myservices__cards{grid-template-columns:1fr!important;grid-template-rows:1fr 1fr}
+  .myservices__card{padding:1rem 1.4rem!important;justify-content:center}
+  .myservices__card--b{border-left:0!important;border-top:1px solid rgba(20,22,28,.08)!important}
+  .myservices__intro{display:none}
+  .myservices__icon{width:3.6rem}
+  .myservices__tags,.myservices__lead{display:none!important}
+  .myservices__card p{font-size:.82rem!important}
+}
 `
 
 const MYSERVICES_SURFACE = { backgroundColor: "#F4F6F8" } // light surface (same as --surface-white)
 
+const MY_SERVICES = [
+  {
+    id: "fullstack",
+    Icon: LayersIcon,
+    label: "SERVICE 01",
+    title: "Full-Stack Development",
+    text: "Complete web, mobile and IoT products — responsive interfaces, secure APIs and databases — designed, built and deployed end to end.",
+    tags: ["Web Apps", "Dashboards", "E-Commerce", "REST APIs"],
+  },
+  {
+    id: "ai",
+    Icon: AgentIcon,
+    label: "SERVICE 02",
+    title: "AI Agents & Automation",
+    text: "Custom AI agents and LLM integrations that automate repetitive work and make your product context-aware and genuinely useful.",
+    tags: ["LLM Integration", "AI Agents", "Workflows", "Prompt Engineering"],
+  },
+]
+
 function MyServicesSection({ active }) {
   const ease = [0.16, 1, 0.3, 1]
-  const surface = MYSERVICES_SURFACE
   const reveal = (delay, from) => ({
     initial: { opacity: 0, ...from },
     animate: active ? { opacity: 1, x: 0, y: 0, scale: 1 } : { opacity: 0, ...from },
     transition: { duration: 0.9, ease, delay: active ? delay : 0 },
   })
-  const roles = [
-    { label: "01", title: "Web Development", text: "Fast, responsive websites and web apps built with React, Next.js and modern tooling." },
-    { label: "02", title: "AI Agents & Automation", text: "Custom AI agents, LLM integrations and workflow automation that save real hours." },
-    { label: "03", title: "UI / UX Design", text: "Clean, intuitive interfaces designed in Figma and shipped pixel-accurate." },
-  ]
 
   return (
-    <section className="myservices" style={surface}>
+    <section className="myservices" style={MYSERVICES_SURFACE}>
       <style>{MYSERVICES_LIGHT_STYLES}</style>
       <div className="myservices__grid" aria-hidden="true" />
       <div className="myservices__orb myservices__orb--one" aria-hidden="true" />
@@ -662,11 +874,21 @@ function MyServicesSection({ active }) {
           <p className="myservices__lead">From first sketch to deployed product — here is how I can help you design, build and ship.</p>
         </motion.div>
         <div className="myservices__cards">
-          {roles.map((role, index) => (
-            <motion.article key={role.label} className="myservices__card" {...reveal(0.22 + index * 0.12, { y: 38 })}>
-              <span className="myservices__number">{role.label}</span>
-              <h3>{role.title}</h3>
-              <p>{role.text}</p>
+          {MY_SERVICES.map(({ id, Icon, label, title, text, tags }, index) => (
+            <motion.article
+              key={id}
+              className={`myservices__card${index === 1 ? " myservices__card--b" : ""}`}
+              {...reveal(0.22 + index * 0.14, { x: index === 0 ? -90 : 90 })}
+            >
+              <div className="myservices__top">
+                <span className="myservices__icon"><Icon /></span>
+                <span className="myservices__number">{label}</span>
+              </div>
+              <h3>{title}</h3>
+              <p>{text}</p>
+              <ul className="myservices__tags">
+                {tags.map((tag) => <li key={tag}>{tag}</li>)}
+              </ul>
             </motion.article>
           ))}
         </div>
@@ -678,15 +900,33 @@ function MyServicesSection({ active }) {
 // My Role: sits under About Me (About slides down to reveal it). Home colours, blurred rail on the left with the vertical label.
 const MY_ROLE = {
   eyebrow: "CURRENT ROLE",
-  title: "Full-Stack & AI Developer",
-  text: "I design and build complete web products — from the interface people touch to the APIs, data and AI agents behind it — and take them all the way to production.",
+  title: "Two roles, one builder",
 }
+
+const MY_ROLES = [
+  {
+    id: "fullstack",
+    Icon: FullStack3D,
+    label: "ROLE 01",
+    title: "Full-Stack Developer",
+    text: "I build complete products — from the React and Flutter interfaces people touch to the Laravel, Node and Supabase backends behind them — and take them all the way to production.",
+    tags: ["React", "TypeScript", "Laravel", "Supabase"],
+  },
+  {
+    id: "ai",
+    Icon: Ai3D,
+    label: "ROLE 02",
+    title: "AI Specialist",
+    text: "I design AI agents and LLM integrations, connecting OpenAI and Gemini to real workflows so products can reason, automate and respond with context.",
+    tags: ["LLM Integration", "AI Agents", "Prompt Design", "Automation"],
+  },
+]
 
 function MyRoleSection({ active }) {
   const ease = [0.16, 1, 0.3, 1]
-  const reveal = (delay) => ({
-    initial: { opacity: 0, y: 36 },
-    animate: active ? { opacity: 1, y: 0 } : { opacity: 0, y: 36 },
+  const reveal = (delay, from = { y: 36 }) => ({
+    initial: { opacity: 0, ...from },
+    animate: active ? { opacity: 1, x: 0, y: 0 } : { opacity: 0, ...from },
     transition: { duration: 0.9, ease, delay: active ? delay : 0 },
   })
   return (
@@ -701,25 +941,28 @@ function MyRoleSection({ active }) {
           transition={{ duration: 1.1, ease, delay: active ? 0.1 : 0 }}
         />
       </div>
-      <motion.aside
-        className="rolepage__rail"
-        aria-hidden="true"
-        initial={{ opacity: 0, x: -70 }}
-        animate={active ? { opacity: 1, x: 0 } : { opacity: 0, x: -70 }}
-        transition={{ duration: 1, ease, delay: active ? 0.15 : 0 }}
-      >
-        <motion.span
-          initial={{ opacity: 0 }}
-          animate={{ opacity: active ? 1 : 0 }}
-          transition={{ duration: 0.9, ease, delay: active ? 0.45 : 0 }}
-        >
-          MY ROLE
-        </motion.span>
-      </motion.aside>
-      <div className="rolepage__center">
+      <div className="rolepage__head">
         <motion.p className="rolepage__eyebrow" {...reveal(0.2)}>{MY_ROLE.eyebrow}</motion.p>
-        <motion.h2 className="rolepage__title" {...reveal(0.32)}>{MY_ROLE.title}</motion.h2>
-        <motion.p className="rolepage__text" {...reveal(0.44)}>{MY_ROLE.text}</motion.p>
+        <motion.h2 className="rolepage__title rolepage__title--sm" {...reveal(0.32)}>{MY_ROLE.title}</motion.h2>
+      </div>
+      <div className="rolepage__halves">
+        {MY_ROLES.map(({ id, Icon, label, title, text, tags }, index) => (
+          <motion.article
+            key={id}
+            className={`rolecard${index === 1 ? " rolecard--ai" : ""}`}
+            {...reveal(0.3 + index * 0.14, { x: index === 0 ? -90 : 90 })}
+          >
+            <div className="rolecard__top">
+              <span className="rolecard__icon role3d"><Icon /></span>
+              <span className="rolecard__label">{label}</span>
+            </div>
+            <h3 className="rolecard__title">{title}</h3>
+            <p className="rolecard__text">{text}</p>
+            <ul className="rolecard__tags">
+              {tags.map((tag) => <li key={tag}>{tag}</li>)}
+            </ul>
+          </motion.article>
+        ))}
       </div>
     </section>
   )
@@ -1008,7 +1251,7 @@ function ProjectPlaneStage({ projects, onSelect, prep, fold, flight, walk, pCont
   )
 }
 
-// One pinned (fixed) scene: About -> My Role -> Tech Stack -> Project Showcase intro -> projects slide up
+// One pinned (fixed) scene: About -> My Role -> My Services -> Tech Stack -> Project Showcase intro -> projects slide up
 function PortfolioScrollScene({ image, projects, onOpenProjectGallery }) {
   const ref = useRef(null)
   const geometryRef = useRef(null)
@@ -1092,10 +1335,10 @@ function PortfolioScrollScene({ image, projects, onOpenProjectGallery }) {
     if (!g || !doneRef.current) return 0
     return clamp01((v - g.top - g.span) / (g.vh * CONTACT_EXTRA))
   })
-  // scene progress: About -> My Role tear -> Tech Stack -> showcase intro
+  // scene progress: About -> My Role -> My Services -> Tech Stack -> showcase intro
   const p = useTransform(pAll, (v) => clamp01(v * SCENE_STRETCH))
   const roleSlideT = useTransform(p, [0.02, 0.12], [0, 1])
-  const roleT = useTransform(p, [0.16, 0.3], [0, 1])
+  const servicesT = useTransform(p, [0.17, 0.29], [0, 1])
 
   const stageY = useTransform(entry, (v) => `${(1 - v) * 100}%`)
   const stageVisibility = useTransform(entry, (v) => (v <= 0.001 ? "hidden" : "visible"))
@@ -1159,7 +1402,7 @@ function PortfolioScrollScene({ image, projects, onOpenProjectGallery }) {
     }
   }, [aboutDone])
 
-  // 1) About slides down to reveal My Role (0.02 -> 0.12), then the paper tears open on My Services (0.16 -> 0.30)
+  // 1) About slides down to reveal My Role (0.02 -> 0.12), then My Role slides down to reveal My Services (0.17 -> 0.29)
   // 2) circle mask grows from the top-left corner and reveals Tech Stack (0.34 -> 0.54)
   const circleT = useTransform(p, [0.34, 0.54], [0, 1])
   const techClip = useTransform(circleT, (t) => {
@@ -1271,7 +1514,7 @@ function PortfolioScrollScene({ image, projects, onOpenProjectGallery }) {
   }, [pAll])
 
   // After About Me, the page navigates by itself down to My Role and waits there:
-  // the paper only starts to tear once the visitor scrolls on from My Role.
+  // My Services only slides in once the visitor scrolls on from My Role.
   // Scrolling back up from My Role glides smoothly back to About Me and stops there (About Me shows first,
   // and only a further scroll up goes on to the section above).
   useEffect(() => {
@@ -1292,7 +1535,7 @@ function PortfolioScrollScene({ image, projects, onOpenProjectGallery }) {
       st.busy = false
       clearTimeout(st.safety)
     }
-    const TARGET_P = 0.14 // My Role fully shown, paper not torn yet (the tear starts at 0.16)
+    const TARGET_P = 0.14 // My Role fully shown, My Services not sliding in yet (it starts at 0.17)
     const start = () => {
       const g = geom()
       if (!g) {
@@ -1393,7 +1636,7 @@ function PortfolioScrollScene({ image, projects, onOpenProjectGallery }) {
     <div ref={ref} className="curtain-wrap">
       <motion.div className="curtain-stage" style={{ y: stageY, visibility: stageVisibility }}>
         <div className="stage-about">
-          <AboutSlider image={image} onDoneChange={setAboutDone} slideProgress={roleSlideT} tearProgress={roleT} />
+          <AboutSlider image={image} onDoneChange={setAboutDone} slideProgress={roleSlideT} servicesProgress={servicesT} />
         </div>
 
         {/* Tech Stack: revealed by a circle growing from the top-left corner */}
@@ -1462,74 +1705,23 @@ function PortfolioScrollScene({ image, projects, onOpenProjectGallery }) {
 }
 
 
-// ---------- Torn paper transition ----------
-// Three jagged holes grow from the middle of the About page as you scroll:
-//   A = hole in the top paper, B = hole in the white paper core (the fibrous torn rim is the ring A-B),
-//   C = soft shadow cast on My Role just inside the rim.
-const TEAR_N = 90
-const TEAR_REACH = 130 // radius (in % of the screen) that surely covers every corner
-
-function seededRandom(seed) {
-  let s = seed
-  return () => {
-    s = (s * 16807) % 2147483647
-    return (s - 1) / 2147483646
-  }
-}
-
-const TEAR_SHAPE = (() => {
-  const rnd = seededRandom(11)
-  return Array.from({ length: TEAR_N }, (_, i) => {
-    const a = (i / TEAR_N) * Math.PI * 2
-    const lobes = 1 + 0.2 * Math.sin(a * 3 + 1.2) + 0.12 * Math.sin(a * 5 + 0.4)
-    const jag = 0.86 + rnd() * 0.3
-    const zig = i % 2 === 0 ? 1 : 0.9
-    return {
-      cos: Math.cos(a),
-      sin: Math.sin(a),
-      k: lobes * jag * zig,
-      delay: rnd(), // some edges rip sooner than others
-      rim: 1 + rnd() * 3.2, // thickness of the torn white rim (% of the screen)
-    }
-  })
-})()
-
-const TEAR_OUTER = "0% 0%, 100% 0%, 100% 100%, 0% 100%, 0% 0%"
-
-// Clip-path that keeps everything OUTSIDE the jagged hole. `inset` shrinks the hole's edge by (inset * rim) %.
-function tearClip(t, inset = 0) {
-  if (t <= 0.0005) return "none"
-  const smooth = (v) => v * v * (3 - 2 * v)
-  const ax = 0.3 + 0.7 * smooth(Math.min(1, t * 1.15)) // starts as a tall crack, then opens sideways
-  const pts = TEAR_SHAPE.map((p) => {
-    const u = Math.min(1, Math.max(0, (t - p.delay * 0.35) / 0.65))
-    const r = Math.max(0, smooth(u) * TEAR_REACH * p.k - inset * p.rim)
-    return `${(50 + p.cos * r * ax).toFixed(2)}% ${(50 + p.sin * r).toFixed(2)}%`
-  })
-  return `polygon(evenodd, ${TEAR_OUTER}, ${pts.join(", ")}, ${pts[0]}, 0% 0%)`
-}
-
-const PAPER_FIBER_TEXTURE =
-  "url(\"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .45  0 0 0 0 .4  0 0 0 0 .33  0 0 0 .22 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>\")"
-
-const TEAR_LAYER = { position: "absolute", inset: 0, pointerEvents: "none" }
-
-// Name section -> automatic About slide -> About slides down onto My Role -> scroll-driven tear -> My Services
-function AboutSlider({ image, onDoneChange, slideProgress: rawSlide, tearProgress: rawTear }) {
-  // spring-smoothed scroll progress: the paper keeps tearing a moment after the wheel stops, never steps
-  const tearProgress = useSpring(rawTear, { stiffness: 80, damping: 26, mass: 0.6, restDelta: 0.0004 })
+// Name section -> automatic About slide -> About slides down onto My Role -> My Role slides down onto My Services
+function AboutSlider({ image, onDoneChange, slideProgress: rawSlide, servicesProgress: rawServices }) {
+  // spring-smoothed scroll progress: the pages keep gliding a moment after the wheel stops, never step
   const slideProgress = useSpring(rawSlide, { stiffness: 80, damping: 26, mass: 0.6, restDelta: 0.0004 })
-  const trackY = useTransform(slideProgress, (v) => `${-v * 50}%`) // the 200%-tall column moves up one screen
+  const servicesProgress = useSpring(rawServices, { stiffness: 80, damping: 26, mass: 0.6, restDelta: 0.0004 })
+  // the 300%-tall column holds About / My Role / My Services; each unit of progress moves it up one screen
+  const trackY = useTransform([slideProgress, servicesProgress], ([a, b]) => `${-(a + b) * (100 / 3)}%`)
   const aboutVisibility = useTransform(slideProgress, (v) => (v >= 0.999 ? "hidden" : "visible"))
   const [roleShown, setRoleShown] = useState(false)
+  const [servicesShown, setServicesShown] = useState(false)
   const ref = useRef(null)
   const inView = useInView(ref, { amount: 0.6 })
   const [slid, setSlid] = useState(false)
   const [contentOn, setContentOn] = useState(false)
-  const [roleActive, setRoleActive] = useState(false)
   const [paperBg, setPaperBg] = useState({ backgroundColor: "#0b0b0d" })
 
-  // The torn paper is the About page itself, so it copies whatever background the About page sits on
+  // The About page copies whatever background it sits on
   useEffect(() => {
     let el = ref.current
     while (el) {
@@ -1549,24 +1741,14 @@ function AboutSlider({ image, onDoneChange, slideProgress: rawSlide, tearProgres
     }
   }, [])
 
-  // hole in the top paper, hole in the white core, and the shadow hole
-  const clipPaper = useTransform(tearProgress, (t) => tearClip(t, 0))
-  const clipCore = useTransform(tearProgress, (t) => tearClip(t, 1))
-  const clipShade = useTransform(tearProgress, (t) => tearClip(t, 2.6))
-  const paperVisibility = useTransform(tearProgress, (t) => (t >= 0.999 ? "hidden" : "visible"))
-  const roleVisibility = useTransform(tearProgress, (t) => (t <= 0.001 ? "hidden" : "visible"))
-  // the paper lifts a touch while it rips
-  const paperLift = useTransform(tearProgress, [0, 0.5, 1], [1, 1.012, 1.03])
-  const paperShadow = useTransform(tearProgress, (t) => (t > 0.002 ? "drop-shadow(0 8px 18px rgba(0,0,0,0.5))" : "none"))
-
   useEffect(() => {
-    const unsub = tearProgress.on("change", (t) => setRoleActive(t > 0.12))
     const unsubSlide = slideProgress.on("change", (v) => setRoleShown(v > 0.85))
+    const unsubServices = servicesProgress.on("change", (v) => setServicesShown(v > 0.7))
     return () => {
-      unsub()
       unsubSlide()
+      unsubServices()
     }
-  }, [tearProgress, slideProgress])
+  }, [slideProgress, servicesProgress])
 
   useEffect(() => {
     if (!inView) {
@@ -1596,63 +1778,34 @@ function AboutSlider({ image, onDoneChange, slideProgress: rawSlide, tearProgres
     return () => clearTimeout(timer)
   }, [slid, onDoneChange])
 
+  const third = `${100 / 3}%`
+
   return (
     <div ref={ref} className="about-slider">
-      {/* 1. bottom: My Services, revealed through the hole */}
-      <motion.div style={{ ...TEAR_LAYER, zIndex: 1, visibility: roleVisibility, pointerEvents: "auto" }}>
-        <MyServicesSection active={roleActive} />
-      </motion.div>
-
-      {/* 2. shadow the rim casts onto My Role */}
-      <motion.div style={{ ...TEAR_LAYER, zIndex: 2, visibility: roleVisibility, filter: "blur(10px)" }} aria-hidden="true">
-        <motion.div style={{ position: "absolute", inset: 0, background: "rgba(0,0,0,0.55)", clipPath: clipShade }} />
-      </motion.div>
-
-      {/* 3. white, fibrous core of the torn paper (only its rim is visible) */}
-      <motion.div
-        style={{ ...TEAR_LAYER, zIndex: 3, visibility: roleVisibility, filter: "drop-shadow(0 3px 6px rgba(0,0,0,0.35))" }}
-        aria-hidden="true"
-      >
+      <motion.div style={{ position: "absolute", left: 0, top: 0, width: "100%", height: "300%", y: trackY }}>
+        {/* 1. About Me (name -> About Me slides sideways) */}
         <motion.div
-          style={{
-            position: "absolute",
-            inset: 0,
-            backgroundColor: "#f4f0e6",
-            backgroundImage: `${PAPER_FIBER_TEXTURE}, linear-gradient(135deg, #fbf8f0, #e9e3d3)`,
-            clipPath: clipCore,
-          }}
-        />
-      </motion.div>
-
-      {/* 4. top: the About page, which rips open from the middle */}
-      <motion.div
-        style={{
-          ...TEAR_LAYER,
-          zIndex: 4,
-          visibility: paperVisibility,
-          filter: paperShadow,
-        }}
-      >
-        <motion.div style={{ position: "absolute", inset: 0, overflow: "hidden", ...paperBg, clipPath: clipPaper, scale: paperLift }}>
-          {/* About Me on top, My Role right below it: scrolling carries the view downward from one to the other */}
-          <motion.div style={{ position: "absolute", left: 0, top: 0, width: "100%", height: "200%", y: trackY }}>
-            <motion.div
-              style={{ position: "relative", width: "100%", height: "50%", overflow: "hidden", ...paperBg, visibility: aboutVisibility }}
-            >
-              <motion.div
-                className="about-slider__track"
-                animate={{ x: slid ? "-50%" : "0%" }}
-                transition={{ duration: 1.1, ease: [0.77, 0, 0.175, 1] }}
-              >
-                <AboutNameSection image={image} />
-                <AboutMeSection active={contentOn} />
-              </motion.div>
-            </motion.div>
-            <div style={{ position: "relative", width: "100%", height: "50%" }}>
-              <MyRoleSection active={roleShown} />
-            </div>
+          style={{ position: "relative", width: "100%", height: third, overflow: "hidden", ...paperBg, visibility: aboutVisibility }}
+        >
+          <motion.div
+            className="about-slider__track"
+            animate={{ x: slid ? "-50%" : "0%" }}
+            transition={{ duration: 1.1, ease: [0.77, 0, 0.175, 1] }}
+          >
+            <AboutNameSection image={image} />
+            <AboutMeSection active={contentOn} />
           </motion.div>
         </motion.div>
+
+        {/* 2. My Role, right below About Me */}
+        <div style={{ position: "relative", width: "100%", height: third }}>
+          <MyRoleSection active={roleShown} />
+        </div>
+
+        {/* 3. My Services, right below My Role */}
+        <div style={{ position: "relative", width: "100%", height: third }}>
+          <MyServicesSection active={servicesShown} />
+        </div>
       </motion.div>
     </div>
   )
@@ -1879,6 +2032,34 @@ function App() {
                   </div>
                 </div>
               </motion.div>
+
+              {/* logo, top-left */}
+              <motion.a
+                href="#top"
+                aria-label="@JB.DEV"
+                className="hero-logo"
+                initial={{ opacity: 0, y: -16 }}
+                animate={heroIn ? { opacity: 1, y: 0 } : { opacity: 0, y: -16 }}
+                transition={{ duration: 1, delay: 1.1, ease: [0.16, 1, 0.3, 1] }}
+              >
+                @JB<span>.DEV</span>
+              </motion.a>
+
+              {/* CV button: opens the CV (PDF) in a new tab */}
+              <div className="hero-cv-wrap">
+                <motion.a
+                  href={cvFile}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="hero-cv"
+                  initial={{ opacity: 0, y: 26 }}
+                  animate={heroIn ? { opacity: 1, y: 0 } : { opacity: 0, y: 26 }}
+                  transition={{ duration: 1, delay: 1.3, ease: [0.16, 1, 0.3, 1] }}
+                >
+                  <FileText aria-hidden="true" />
+                  <span>View my CV</span>
+                </motion.a>
+              </div>
             </section>
             </motion.div>
 
