@@ -1,4 +1,5 @@
 import { Fragment, useEffect, useMemo, useRef, useState } from "react"
+import { createPortal } from "react-dom"
 import {
   BookOpen,
   BriefcaseBusiness,
@@ -126,6 +127,17 @@ const projectItems = [
     media: getProjectMedia("Nutriplan"),
     cover: getProjectCover("Nutriplan", "nutriplan1.jpg"),
     stack: ["HTML", "CSS", "JavaScript"],
+  },
+  {
+    id: "fallguard",
+    title: "FallGuard",
+    category: "AI-Powered Fall Detection",
+    status: "Completed",
+    description:
+      "A home monitoring app that uses AI-powered fall detection to send emergency alerts, with camera monitoring and family sharing.",
+    media: getProjectMedia("FallGuard"),
+    cover: getProjectCover("FallGuard", "Fallguard_2.jpg"),
+    stack: ["AI Fall Detection", "Emergency Alerts", "Camera Monitoring", "Family Sharing"],
   },
 ]
 
@@ -2589,11 +2601,16 @@ function App() {
                             </span>
                           </div>
 
-                          <div className="absolute inset-0 grid place-items-center">
+                          <button
+                            type="button"
+                            onClick={() => setSelectedProjectGallery(project)}
+                            className="absolute inset-0 grid place-items-center focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-400"
+                            aria-label={`View all ${project.media.length} images for ${project.title}`}
+                          >
                             <div className="rounded-xl border border-white/10 bg-zinc-950/40 px-4 py-2.5 text-sm font-semibold text-zinc-100 backdrop-blur-md">
-                              View Project +
+                              View Images +
                             </div>
-                          </div>
+                          </button>
                         </div>
 
                         <div className="p-4">
@@ -2787,100 +2804,103 @@ function App() {
         })}
       </div>
     </div>
-      <AnimatePresence>
-        {selectedProjectGallery ? (
-          <motion.div
-            className="project-gallery-dialog fixed inset-0 z-[100] flex items-center justify-center bg-black/80 p-4 backdrop-blur-md sm:p-8"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            onClick={() => setSelectedProjectGallery(null)}
-          >
-            <motion.section
-              role="dialog"
-              aria-modal="true"
-              aria-labelledby="project-gallery-title"
-              className="max-h-[90vh] w-full max-w-6xl overflow-y-auto rounded-3xl border border-zinc-700 bg-zinc-950 p-5 text-zinc-100 shadow-2xl sm:p-7"
-              initial={{ y: 20, scale: 0.98 }}
-              animate={{ y: 0, scale: 1 }}
-              exit={{ y: 20, scale: 0.98 }}
-              onClick={(event) => event.stopPropagation()}
-            >
-              <header className="mb-5 flex items-start justify-between gap-4">
-                <div>
-                  <p className="text-xs font-semibold uppercase tracking-[0.2em] text-blue-300">
-                    Project gallery
-                  </p>
-                  <h2
-                    id="project-gallery-title"
-                    className="mt-1 text-xl font-semibold sm:text-2xl"
-                  >
-                    {selectedProjectGallery.title}
-                  </h2>
-                  <p className="mt-1 text-sm text-zinc-400">
-                    {selectedProjectGallery.media.length} project images
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setSelectedProjectGallery(null)}
-                  className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-zinc-700 bg-zinc-900 text-zinc-200 transition-colors hover:bg-zinc-800"
-                  aria-label="Close project gallery"
-                >
-                  <X className="h-5 w-5" aria-hidden="true" />
-                </button>
-              </header>
-
-              <section className="mb-6">
-                <h3 className="mb-3 text-sm font-semibold uppercase tracking-wider text-zinc-300">
-                  Tech stack
-                </h3>
-                <div className="flex flex-wrap gap-2">
-                  {selectedProjectGallery.stack.map((technology) => (
-                    <span
-                      key={`${selectedProjectGallery.id}-${technology}`}
-                      className="rounded-full border border-zinc-700 bg-zinc-900 px-3 py-1.5 text-sm text-zinc-200"
-                    >
-                      {technology}
-                    </span>
-                  ))}
-                </div>
-              </section>
-
-              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                {selectedProjectGallery.media.map((media, index) => (
-                  <figure
-                    key={media.path}
-                    className="overflow-hidden rounded-2xl border border-zinc-800 bg-zinc-900/70"
-                  >
-                    {media.isVideo ? (
-                      <video
-                        src={media.src}
-                        controls
-                        playsInline
-                        className="aspect-video w-full object-cover"
-                      />
-                    ) : (
-                      <img
-                        src={media.src}
-                        alt={`${selectedProjectGallery.title} screenshot ${index + 1}`}
-                        className="aspect-video w-full object-cover"
-                        loading="lazy"
-                        decoding="async"
-                      />
-                    )}
-                    <figcaption className="px-3 py-2 text-xs text-zinc-400">
-                      Image {index + 1} of {selectedProjectGallery.media.length}
-                    </figcaption>
-                  </figure>
-                ))}
-              </div>
-            </motion.section>
-          </motion.div>
-        ) : null}
-      </AnimatePresence>
             </>
             ) : null}
+      {createPortal(
+        <AnimatePresence>
+          {selectedProjectGallery ? (
+            <motion.div
+              className="project-gallery-dialog fixed inset-0 z-[100] flex items-center justify-center bg-black/80 p-4 backdrop-blur-md sm:p-8"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              onClick={() => setSelectedProjectGallery(null)}
+            >
+              <motion.section
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="project-gallery-title"
+                className="max-h-[90vh] w-full max-w-6xl overflow-y-auto rounded-3xl border border-zinc-700 bg-zinc-950 p-5 text-zinc-100 shadow-2xl sm:p-7"
+                initial={{ y: 20, scale: 0.98 }}
+                animate={{ y: 0, scale: 1 }}
+                exit={{ y: 20, scale: 0.98 }}
+                onClick={(event) => event.stopPropagation()}
+              >
+                <header className="mb-5 flex items-start justify-between gap-4">
+                  <div>
+                    <p className="text-xs font-semibold uppercase tracking-[0.2em] text-blue-300">
+                      Project gallery
+                    </p>
+                    <h2
+                      id="project-gallery-title"
+                      className="mt-1 text-xl font-semibold sm:text-2xl"
+                    >
+                      {selectedProjectGallery.title}
+                    </h2>
+                    <p className="mt-1 text-sm text-zinc-400">
+                      {selectedProjectGallery.media.length} project images
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setSelectedProjectGallery(null)}
+                    className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-zinc-700 bg-zinc-900 text-zinc-200 transition-colors hover:bg-zinc-800"
+                    aria-label="Close project gallery"
+                  >
+                    <X className="h-5 w-5" aria-hidden="true" />
+                  </button>
+                </header>
+
+                <section className="mb-6">
+                  <h3 className="mb-3 text-sm font-semibold uppercase tracking-wider text-zinc-300">
+                    Tech stack
+                  </h3>
+                  <div className="flex flex-wrap gap-2">
+                    {selectedProjectGallery.stack.map((technology) => (
+                      <span
+                        key={`${selectedProjectGallery.id}-${technology}`}
+                        className="rounded-full border border-zinc-700 bg-zinc-900 px-3 py-1.5 text-sm text-zinc-200"
+                      >
+                        {technology}
+                      </span>
+                    ))}
+                  </div>
+                </section>
+
+                <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                  {selectedProjectGallery.media.map((media, index) => (
+                    <figure
+                      key={media.path}
+                      className="overflow-hidden rounded-2xl border border-zinc-800 bg-zinc-900/70"
+                    >
+                      {media.isVideo ? (
+                        <video
+                          src={media.src}
+                          controls
+                          playsInline
+                          className="aspect-video w-full object-cover"
+                        />
+                      ) : (
+                        <img
+                          src={media.src}
+                          alt={`${selectedProjectGallery.title} screenshot ${index + 1}`}
+                          className="aspect-video w-full object-cover"
+                          loading="lazy"
+                          decoding="async"
+                        />
+                      )}
+                      <figcaption className="px-3 py-2 text-xs text-zinc-400">
+                        Image {index + 1} of {selectedProjectGallery.media.length}
+                      </figcaption>
+                    </figure>
+                  ))}
+                </div>
+              </motion.section>
+            </motion.div>
+          ) : null}
+        </AnimatePresence>,
+        document.body,
+      )}
     </>
   )
 }
