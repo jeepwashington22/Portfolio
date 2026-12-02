@@ -589,7 +589,7 @@ function AboutMeSection({ active }) {
   })
 
   return (
-    <section className="abm">
+    <section className={`abm${active ? "" : " abm--idle"}`}>
       <style>{ABOUT_ME_STYLES}</style>
 
       {/* ticker behind the circle */}
@@ -796,64 +796,14 @@ function Ai3D() {
   )
 }
 
-// Light theme for My Services (matches the Tech Stack page). Scoped to .myservices and written to beat App.css.
-const MYSERVICES_LIGHT_STYLES = `
-.myservices{color:#14161c;background-color:#F4F6F8!important;
-  background-image:radial-gradient(ellipse 60% 60% at 10% 90%,rgba(247,181,0,.10),transparent 70%)!important}
-.myservices__grid{background-image:linear-gradient(rgba(20,22,28,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(20,22,28,.07) 1px,transparent 1px)!important;
-  background-size:56px 56px!important;opacity:1!important;filter:none!important;
-  -webkit-mask-image:radial-gradient(70% 70% at 50% 50%,#000 30%,transparent 100%);mask-image:radial-gradient(70% 70% at 50% 50%,#000 30%,transparent 100%)}
-.myservices__orb{background:radial-gradient(circle,rgba(139,92,246,.22),transparent 68%)!important;filter:blur(36px)!important;mix-blend-mode:normal!important;opacity:1!important}
-.myservices__eyebrow{color:#7c3aed!important}
-.myservices__title{color:#0b0c10!important;text-shadow:none!important;-webkit-text-fill-color:#0b0c10!important;background:none!important;
-  font-size:clamp(1.8rem,4vw,3.6rem)!important;margin:.3rem 0 .5rem!important}
-.myservices__lead{color:#4b5160!important;max-width:38rem!important;font-size:clamp(.78rem,1vw,.95rem)!important}
-
-/* full-bleed: header floats on top, the two services cover the left and right half of the page */
-.myservices__layout{position:absolute!important;inset:0;display:block!important;width:100%!important;max-width:none!important;gap:0!important}
-.myservices__intro{position:absolute;z-index:3;top:clamp(1rem,4.5vh,2.6rem);left:0;right:0;display:flex;flex-direction:column;align-items:center;text-align:center;pointer-events:none}
-.myservices__cards{position:absolute;inset:0;display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:0!important;max-height:none!important;overflow:visible!important}
-
-.myservices__card{position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;overflow:hidden;
-  background:linear-gradient(160deg,rgba(124,58,237,.11),rgba(124,58,237,.02) 62%)!important;border:0!important;border-radius:0!important;
-  box-shadow:none!important;backdrop-filter:none!important;padding:clamp(7.5rem,24vh,12rem) clamp(1.5rem,5vw,6rem) clamp(2rem,6vh,4rem)!important}
-.myservices__card--b{background:linear-gradient(200deg,rgba(14,165,233,.15),rgba(14,165,233,.02) 62%)!important;border-left:1px solid rgba(20,22,28,.08)!important}
-.myservices__card::after{content:"";position:absolute;right:-8%;bottom:-18%;width:70%;aspect-ratio:1;border-radius:50%;
-  background:radial-gradient(circle,rgba(124,58,237,.16),transparent 70%);pointer-events:none}
-.myservices__card--b::after{background:radial-gradient(circle,rgba(14,165,233,.2),transparent 70%)}
-.myservices__card>*{position:relative;z-index:1}
-.myservices__top{display:flex;flex-direction:column;align-items:flex-start;gap:.9rem}
-.myservices__icon{display:grid;place-items:center;width:clamp(4rem,min(8vw,13vh),6.5rem);aspect-ratio:1;color:#7c3aed;background:none!important;border:0!important;box-shadow:none!important}
-.myservices__card--b .myservices__icon{color:#0284c7}
-.myservices__icon svg{width:100%;height:100%}
-.myservices__card h3{color:#0b0c10!important;font-size:clamp(1.5rem,3vw,2.8rem)!important;margin:clamp(.7rem,2vh,1.2rem) 0 .5rem!important;line-height:1.1}
-.myservices__card p{color:#5a6070!important;max-width:34rem!important}
-.myservices__number{color:#7c3aed!important;-webkit-text-stroke:0!important;opacity:1!important}
-.myservices__card--b .myservices__number{color:#0284c7!important}
-.myservices__tags{list-style:none;display:flex;flex-wrap:wrap;gap:.45rem;margin:clamp(.8rem,2vh,1.3rem) 0 0;padding:0}
-.myservices__tags li{font-size:.72rem;font-weight:600;padding:.32rem .72rem;border-radius:999px;background:rgba(20,22,28,.05);color:#3d4352;border:1px solid rgba(20,22,28,.08)}
-
-@media (max-width:800px){
-  .myservices__cards{grid-template-columns:1fr!important;grid-template-rows:1fr 1fr}
-  .myservices__card{padding:1rem 1.4rem!important;justify-content:center}
-  .myservices__card--b{border-left:0!important;border-top:1px solid rgba(20,22,28,.08)!important}
-  .myservices__intro{display:none}
-  .myservices__icon{width:3.6rem}
-  .myservices__tags,.myservices__lead{display:none!important}
-  .myservices__card p{font-size:.82rem!important}
-}
-`
-
-const MYSERVICES_SURFACE = { backgroundColor: "#F4F6F8" } // light surface (same as --surface-white)
-
 const MY_SERVICES = [
   {
     id: "fullstack",
     Icon: LayersIcon,
     label: "SERVICE 01",
-    title: "Full-Stack Development",
-    text: "Complete web, mobile and IoT products — responsive interfaces, secure APIs and databases — designed, built and deployed end to end.",
-    tags: ["Web Apps", "Dashboards", "E-Commerce", "REST APIs"],
+    title: "Web & Mobile Development",
+    text: "Web development and mobile development with innovative, creative design — responsive interfaces, secure APIs and polished apps, built and deployed end to end.",
+    tags: ["Web Development", "Mobile Development", "Creative Design", "REST APIs"],
   },
   {
     id: "ai",
@@ -865,56 +815,435 @@ const MY_SERVICES = [
   },
 ]
 
-function MyServicesSection({ active }) {
+// ---------- GitHub activity (replaces My Services): live 3D contribution graph, drawn from the GitHub contribution data ----------
+const GITHUB_USER = "jeepwashington22"
+const GITHUB_PROFILE_URL = `https://github.com/${GITHUB_USER}?tab=overview&from=2026-11-01&to=2026-11-30`
+
+const GH_PITCH = 20 // distance between neighbouring cells
+const GH_SIZE = 18 // cube footprint
+const GH_DY = 11.547 // iso step (20 * tan 30deg)
+const GH_HALF = 10.39 // GH_SIZE * tan 30deg
+const GH_MIN_H = 2.6
+const GH_MAX_H = 58
+
+// "season" gradient along the year: green -> yellow -> orange -> red -> purple -> blue -> teal
+const GH_HUES = [145, 80, 28, -15, -75, -125, -195]
+const GH_TOP_L = [13, 26, 37, 48, 60]
+const GH_SAT = [38, 52, 58, 64, 70]
+const ghHue = (f) => {
+  const t = Math.min(0.9999, Math.max(0, f)) * (GH_HUES.length - 1)
+  const i = Math.floor(t)
+  return (((GH_HUES[i] + (GH_HUES[i + 1] - GH_HUES[i]) * (t - i)) % 360) + 360) % 360
+}
+const ghColors = (weekFrac, level) => {
+  const h = ghHue(weekFrac)
+  const s = GH_SAT[level]
+  const l = GH_TOP_L[level]
+  return {
+    top: `hsl(${h} ${s}% ${l}%)`,
+    left: `hsl(${h} ${s}% ${l * 0.78}%)`,
+    right: `hsl(${h} ${s}% ${l * 0.6}%)`,
+  }
+}
+
+const GITHUB_QUOTE = {
+  label: "MY COMMITMENT",
+  text: [
+    "One commit at a time, I show up and I stay,",
+    "small steps, steady hands, I build my way.",
+    "Every square on this graph is a promise I keep,",
+    "consistency is the craft, and the code runs deep.",
+  ],
+}
+
+const GITHUB_STYLES = `
+.ghx{position:relative;width:100%;height:100%;overflow:hidden;display:flex;flex-direction:column;gap:clamp(.7rem,2vh,1.3rem);
+  padding:clamp(1rem,4.5vh,2.6rem) clamp(1.1rem,5vw,5rem);color:#f6eeee;
+  background:radial-gradient(110% 90% at 50% 44%,#2b0407 0%,#140103 50%,#070001 100%);font-family:'Montserrat',system-ui,sans-serif}
+.ghx::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:4;
+  background:radial-gradient(90% 90% at 50% 50%,transparent 55%,rgba(0,0,0,.55) 100%)}
+.ghx>*{position:relative;z-index:1}
+.ghx__head{display:flex;align-items:flex-end;justify-content:space-between;gap:1rem;flex-wrap:wrap;flex:none}
+.ghx__eyebrow{margin:0 0 .4rem;font-size:.68rem;font-weight:800;letter-spacing:.3em;color:#ff4a36}
+.ghx__title{margin:0;font-size:clamp(1.3rem,2.8vw,2.6rem);font-weight:800;letter-spacing:-.02em;line-height:1.1;color:#fff}
+.ghx__link{display:inline-flex;align-items:center;gap:.5rem;padding:.5rem .95rem;border-radius:999px;border:1px solid rgba(255,70,50,.45);background:rgba(0,0,0,.35);
+  color:#f6eeee;font-size:.78rem;font-weight:600;text-decoration:none;transition:border-color .2s,background .2s;position:relative;z-index:5}
+.ghx__link:hover{border-color:#ff4a36;background:rgba(255,31,18,.18)}
+.ghx__stage{position:relative;flex:1;min-height:240px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.ghx__canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y;cursor:crosshair}
+.ghx__tip{position:absolute;z-index:6;pointer-events:none;transform:translate(-50%,-130%);padding:.3rem .6rem;border-radius:8px;background:rgba(10,2,4,.92);border:1px solid rgba(255,70,50,.4);color:#fff;font-size:.7rem;font-weight:600;white-space:nowrap}
+.ghx__range{position:absolute;top:.2rem;right:0;font-size:.7rem;color:rgba(246,238,238,.5);letter-spacing:.02em}
+.ghx__count{position:absolute;left:0;right:0;bottom:.2rem;display:flex;justify-content:center;align-items:baseline;gap:.55rem;pointer-events:none}
+.ghx__count b{font-size:clamp(1.4rem,2.4vw,2.2rem);font-weight:900;color:#ff1f12}
+.ghx__count span{font-size:clamp(.85rem,1.3vw,1.2rem);color:#fff}
+.ghx__note{margin:0;font-size:.85rem;color:rgba(246,238,238,.65);padding:0 1rem;text-align:center}
+.ghx__quote{position:absolute;z-index:3;left:clamp(1.2rem,4vw,4.5rem);bottom:9vh;width:clamp(15rem,27vw,26rem);padding-left:1.1rem;border-left:2px solid rgba(255,70,50,.5)}
+.ghx__mark{display:block;font-family:'Playfair Display',Georgia,serif;font-size:clamp(3rem,5vw,5rem);line-height:.7;color:#ff1f12;
+  text-shadow:0 0 24px rgba(255,31,18,.5);margin-bottom:.35rem;height:.5em}
+.ghx__qlabel{margin:0 0 .7rem;font-size:.62rem;font-weight:800;letter-spacing:.3em;color:#ff4a36}
+.ghx__qtext{margin:0;font-size:clamp(.74rem,.45vw + .48rem,.98rem);line-height:1.7;color:rgba(246,238,238,.84);font-weight:500}
+.ghx__qtext span{display:block}
+@media (max-width:800px){
+  .ghx{gap:.7rem}
+  .ghx__stage{min-height:200px}
+  .ghx__quote{position:relative;left:auto;bottom:auto;width:auto;max-width:34rem;padding-left:.8rem;flex:none}
+  .ghx__mark{display:none}
+  .ghx__qlabel{margin-bottom:.35rem}
+  .ghx__qtext{font-size:.72rem;line-height:1.5}
+  .ghx__range{font-size:.62rem}
+}
+@media (max-width:420px){
+  .ghx__title{font-size:1.25rem}
+  .ghx__link{padding:.4rem .75rem;font-size:.7rem}
+  .ghx__count b{font-size:1.25rem}
+  .ghx__count span{font-size:.8rem}
+}
+@media (max-height:560px){
+  .ghx{padding-top:.8rem;padding-bottom:.6rem;gap:.5rem}
+  .ghx__quote,.ghx__eyebrow{display:none}
+  .ghx__stage{min-height:0}
+}
+
+`
+
+function GithubActivitySection({ active }) {
   const ease = [0.16, 1, 0.3, 1]
+  const [calendar, setCalendar] = useState(null) // { total, days: [{ date, count, level }] }
+  const [failed, setFailed] = useState(false)
+  const [rows, setRows] = useState(1) // 1 = one long band; 2 or 3 = the year split into stacked bands for tall / narrow screens
+  const requested = useRef(false)
+  const stageRef = useRef(null)
+  const canvasRef = useRef(null)
+  const gfx = useRef(null)
+  const [tip, setTip] = useState(null)
+
+  // pick the layout from the shape of the available space (any screen size or orientation)
+  useEffect(() => {
+    const el = stageRef.current
+    if (!el || typeof ResizeObserver === "undefined") return undefined
+    const pick = () => {
+      const { width, height } = el.getBoundingClientRect()
+      if (!width || !height) return
+      const aspect = width / height
+      setRows(aspect > 1.25 ? 1 : aspect > 0.62 ? 2 : 3)
+    }
+    pick()
+    const ro = new ResizeObserver(pick)
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [])
+
+  // fetch once, the first time the section is shown
+  useEffect(() => {
+    if (!active || requested.current) return undefined
+    requested.current = true
+    const ctrl = new AbortController()
+    // public proxy of the GitHub contribution graph (GitHub's own API needs a token for this)
+    fetch(`https://github-contributions-api.jogruber.de/v4/${GITHUB_USER}?y=last`, { signal: ctrl.signal })
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error("calendar"))))
+      .then((data) => {
+        const days = (data.contributions ?? []).slice().sort((a, b) => a.date.localeCompare(b.date))
+        if (!days.length) throw new Error("empty")
+        const total = data.total?.lastYear ?? Object.values(data.total ?? {}).reduce((a, b) => a + b, 0)
+        setCalendar({ total, days })
+      })
+      .catch((err) => { if (err.name !== "AbortError") setFailed(true) })
+    return () => ctrl.abort()
+  }, [active])
+
+  // project every day into isometric cubes (back to front so nearer cubes cover farther ones)
+  const scene = useMemo(() => {
+    if (!calendar) return null
+    const days = calendar.days
+    const lead = new Date(`${days[0].date}T00:00:00`).getDay() // first column starts on Sunday
+    const weekCount = Math.ceil((lead + days.length) / 7)
+    const max = Math.max(1, ...days.map((d) => d.count))
+    const split = Math.ceil(weekCount / rows) // weeks per band
+    const rowH = (split + 7) * GH_DY + 2 * GH_HALF + 8 // vertical distance between stacked bands
+    const cubes = days.map((d, i) => {
+      const w = Math.floor((lead + i) / 7)
+      const dy = (lead + i) % 7
+      const row = Math.floor(w / split)
+      const wl = w - row * split
+      const h = d.count === 0 ? GH_MIN_H : GH_MIN_H + Math.pow(d.count / max, 0.75) * GH_MAX_H
+      return { ...d, w, wl, row, dy, h, x: (wl - dy) * GH_PITCH, y: (wl + dy) * GH_DY + row * rowH, colors: ghColors(w / Math.max(1, weekCount - 1), d.level) }
+    })
+    cubes.sort((a, b) => a.row - b.row || a.wl + a.dy - (b.wl + b.dy) || a.wl - b.wl)
+    let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity
+    for (const c of cubes) {
+      minX = Math.min(minX, c.x - GH_SIZE)
+      maxX = Math.max(maxX, c.x + GH_SIZE)
+      minY = Math.min(minY, c.y - c.h)
+      maxY = Math.max(maxY, c.y + 2 * GH_HALF)
+    }
+    const pad = 24
+    return {
+      cubes,
+      vb: { x: minX - pad, y: minY - pad, w: maxX - minX + pad * 2, h: maxY - minY + pad * 2 + 30 },
+      weekCount,
+      range: `${days[0].date} / ${days[days.length - 1].date}`,
+    }
+  }, [calendar, rows])
+
+  // draw the 3D graph on one canvas (GPU composited): bars grow in, then a light sweeps across; it pauses when off-screen
+  useEffect(() => {
+    const canvas = canvasRef.current
+    const stage = stageRef.current
+    if (!active || !scene || !canvas || !stage) return undefined
+    const ctx = canvas.getContext("2d")
+    const base = document.createElement("canvas")
+    const bctx = base.getContext("2d")
+    const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
+    const { cubes, vb, weekCount } = scene
+    const byWeek = new Map()
+    cubes.forEach((c) => {
+      if (!byWeek.has(c.w)) byWeek.set(c.w, [])
+      byWeek.get(c.w).push(c)
+    })
+    let dpr = 1, cw = 1, ch = 1, k = 1, tx = 0, ty = 0
+    let raf = 0, startAt = 0, shineAt = 0, last = 0
+    let phase = "grow" // grow -> shine
+    let baked = false, dirty = true, visible = true
+    const GROW = 800, STAGGER = 16, CYCLE = 7000, SWEEP = 4500, WIDTH = 3
+
+    const faces = (c, h) => {
+      const { x, y } = c
+      const y0 = y - h
+      return {
+        left: [x - GH_SIZE, y0 + GH_HALF, x, y0 + 2 * GH_HALF, x, y + 2 * GH_HALF, x - GH_SIZE, y + GH_HALF],
+        right: [x, y0 + 2 * GH_HALF, x + GH_SIZE, y0 + GH_HALF, x + GH_SIZE, y + GH_HALF, x, y + 2 * GH_HALF],
+        top: [x, y0, x + GH_SIZE, y0 + GH_HALF, x, y0 + 2 * GH_HALF, x - GH_SIZE, y0 + GH_HALF],
+      }
+    }
+    const fill = (g, pts, style) => {
+      g.beginPath()
+      g.moveTo(pts[0], pts[1])
+      for (let i = 2; i < pts.length; i += 2) g.lineTo(pts[i], pts[i + 1])
+      g.closePath()
+      g.fillStyle = style
+      g.fill()
+    }
+    const drawCube = (g, c, h) => {
+      const f = faces(c, h)
+      fill(g, f.left, c.colors.left)
+      fill(g, f.right, c.colors.right)
+      fill(g, f.top, c.colors.top)
+    }
+    const washCube = (g, c, a) => {
+      const f = faces(c, c.h)
+      fill(g, f.left, `rgba(255,255,255,${(0.34 * a).toFixed(3)})`)
+      fill(g, f.right, `rgba(255,255,255,${(0.2 * a).toFixed(3)})`)
+      fill(g, f.top, `rgba(255,255,255,${(0.62 * a).toFixed(3)})`)
+    }
+    const applyT = (g) => g.setTransform(dpr * k, 0, 0, dpr * k, dpr * tx, dpr * ty)
+    const clear = (g) => {
+      g.setTransform(1, 0, 0, 1, 0, 0)
+      g.clearRect(0, 0, canvas.width, canvas.height)
+    }
+
+    const fit = () => {
+      const r = stage.getBoundingClientRect()
+      dpr = Math.min(window.devicePixelRatio || 1, 2)
+      cw = Math.max(1, Math.round(r.width))
+      ch = Math.max(1, Math.round(r.height))
+      canvas.width = base.width = Math.round(cw * dpr)
+      canvas.height = base.height = Math.round(ch * dpr)
+      k = Math.min(cw / vb.w, ch / vb.h)
+      tx = (cw - vb.w * k) / 2 - vb.x * k
+      ty = (ch - vb.h * k) / 2 - vb.y * k
+      baked = false
+      dirty = true
+    }
+    const bake = () => {
+      clear(bctx)
+      applyT(bctx)
+      cubes.forEach((c) => drawCube(bctx, c, c.h))
+      baked = true
+    }
+    const drawStatic = () => {
+      if (!baked) bake()
+      clear(ctx)
+      ctx.drawImage(base, 0, 0)
+    }
+    const drawGrow = (now) => {
+      clear(ctx)
+      applyT(ctx)
+      let done = true
+      for (const c of cubes) {
+        const p = (now - startAt - c.w * STAGGER) / GROW
+        if (p <= 0) { done = false; continue }
+        const q = Math.min(1, p)
+        if (q < 1) done = false
+        ctx.globalAlpha = Math.min(1, q * 1.6)
+        drawCube(ctx, c, c.h * (1 - Math.pow(1 - q, 4)))
+      }
+      ctx.globalAlpha = 1
+      return done
+    }
+    const drawShine = (now) => {
+      const ph = (now - shineAt) % CYCLE
+      if (ph >= SWEEP) {
+        if (dirty) { drawStatic(); dirty = false }
+        return
+      }
+      drawStatic()
+      applyT(ctx)
+      const wc = -WIDTH + (ph / SWEEP) * (weekCount + WIDTH * 2)
+      for (let w = Math.ceil(wc - WIDTH); w <= Math.floor(wc + WIDTH); w++) {
+        const list = byWeek.get(w)
+        if (!list) continue
+        const a = Math.pow(1 - Math.abs(w - wc) / WIDTH, 1.5)
+        if (a > 0.02) list.forEach((c) => washCube(ctx, c, a))
+      }
+      dirty = true
+    }
+
+    const loop = (now) => {
+      raf = requestAnimationFrame(loop)
+      if (phase === "grow") {
+        if (drawGrow(now)) {
+          phase = "shine"
+          shineAt = now + 600
+          dirty = true
+        }
+        return
+      }
+      if (now - last < 33) return // shine runs at ~30fps, plenty for a soft light and easier on phone batteries
+      last = now
+      drawShine(now)
+    }
+    const run = () => {
+      if (raf || !visible || document.hidden || reduce) return
+      if (!startAt) startAt = performance.now() + 150
+      raf = requestAnimationFrame(loop)
+    }
+    const stop = () => {
+      cancelAnimationFrame(raf)
+      raf = 0
+    }
+
+    fit()
+    if (reduce) drawStatic()
+    else run()
+    const ro = new ResizeObserver(() => {
+      fit()
+      if (reduce || phase === "shine") drawStatic()
+    })
+    ro.observe(stage)
+    const io = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting
+      if (visible) run()
+      else stop()
+    })
+    io.observe(stage)
+    const onVis = () => (document.hidden ? stop() : run())
+    document.addEventListener("visibilitychange", onVis)
+
+    // hover / tap: find the cube under the pointer
+    const inPoly = (pts, x, y) => {
+      let inside = false
+      for (let i = 0, j = pts.length - 2; i < pts.length; j = i, i += 2) {
+        const xi = pts[i], yi = pts[i + 1], xj = pts[j], yj = pts[j + 1]
+        if (yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) inside = !inside
+      }
+      return inside
+    }
+    gfx.current = {
+      hit: (clientX, clientY) => {
+        const r = canvas.getBoundingClientRect()
+        const px = clientX - r.left
+        const py = clientY - r.top
+        const x = (px - tx) / k
+        const y = (py - ty) / k
+        for (let i = cubes.length - 1; i >= 0; i--) {
+          const f = faces(cubes[i], cubes[i].h)
+          if (inPoly(f.top, x, y) || inPoly(f.left, x, y) || inPoly(f.right, x, y)) return { cube: cubes[i], px, py }
+        }
+        return null
+      },
+    }
+    return () => {
+      stop()
+      ro.disconnect()
+      io.disconnect()
+      document.removeEventListener("visibilitychange", onVis)
+      gfx.current = null
+    }
+  }, [active, scene])
+
+  const onPointer = (e) => {
+    const h = gfx.current?.hit(e.clientX, e.clientY)
+    if (!h) return setTip((t) => (t ? null : t))
+    const text = `${h.cube.count} contribution${h.cube.count === 1 ? "" : "s"} on ${h.cube.date}`
+    setTip((t) => (t && t.text === text ? t : { text, left: h.px, top: h.py }))
+  }
+
   const reveal = (delay, from) => ({
     initial: { opacity: 0, ...from },
-    animate: active ? { opacity: 1, x: 0, y: 0, scale: 1 } : { opacity: 0, ...from },
+    animate: active ? { opacity: 1, x: 0, y: 0 } : { opacity: 0, ...from },
     transition: { duration: 0.9, ease, delay: active ? delay : 0 },
   })
 
   return (
-    <section className="myservices" style={MYSERVICES_SURFACE}>
-      <style>{MYSERVICES_LIGHT_STYLES}</style>
-      <div className="myservices__grid" aria-hidden="true" />
-      <div className="myservices__orb myservices__orb--one" aria-hidden="true" />
-      <div className="myservices__orb myservices__orb--two" aria-hidden="true" />
-      <div className="myservices__layout">
-        <motion.div className="myservices__intro" {...reveal(0.1, { y: 48 })}>
-          <p className="myservices__eyebrow">WHAT I OFFER</p>
-          <h2 className="myservices__title">My Services</h2>
-          <p className="myservices__lead">From first sketch to deployed product — here is how I can help you design, build and ship.</p>
-        </motion.div>
-        <div className="myservices__cards">
-          {MY_SERVICES.map(({ id, Icon, label, title, text, tags }, index) => (
-            <motion.article
-              key={id}
-              className={`myservices__card${index === 1 ? " myservices__card--b" : ""}`}
-              {...reveal(0.22 + index * 0.14, { x: index === 0 ? -90 : 90 })}
-            >
-              <div className="myservices__top">
-                <span className="myservices__icon"><Icon /></span>
-                <span className="myservices__number">{label}</span>
-              </div>
-              <h3>{title}</h3>
-              <p>{text}</p>
-              <ul className="myservices__tags">
-                {tags.map((tag) => <li key={tag}>{tag}</li>)}
-              </ul>
-            </motion.article>
-          ))}
+    <section className={`ghx${active && scene ? " ghx--on" : ""}`}>
+      <style>{GITHUB_STYLES}</style>
+
+      <motion.div className="ghx__head" {...reveal(0.1, { y: 36 })}>
+        <div>
+          <p className="ghx__eyebrow">GITHUB · @{GITHUB_USER.toUpperCase()}</p>
+          <h2 className="ghx__title">My commit graph</h2>
         </div>
-      </div>
+        <a className="ghx__link" href={GITHUB_PROFILE_URL} target="_blank" rel="noreferrer">
+          <SiGithub aria-hidden="true" /> View on GitHub ↗
+        </a>
+      </motion.div>
+
+      <motion.div ref={stageRef} className="ghx__stage" {...reveal(0.25, { y: 48 })}>
+        {scene ? (
+          <>
+            <canvas
+              ref={canvasRef}
+              className="ghx__canvas"
+              role="img"
+              aria-label={`3D contribution graph, ${calendar.total} contributions in the last year`}
+              onPointerMove={onPointer}
+              onPointerDown={onPointer}
+              onPointerLeave={() => setTip(null)}
+            />
+            {tip && <span className="ghx__tip" style={{ left: tip.left, top: tip.top }}>{tip.text}</span>}
+            <span className="ghx__range">{scene.range}</span>
+            <div className="ghx__count"><b>{calendar.total.toLocaleString()}</b><span>contributions</span></div>
+          </>
+        ) : (
+          <p className="ghx__note">
+            {failed
+              ? "Couldn't load the contribution graph right now — you can still see it on my GitHub profile."
+              : "Fetching my commits from GitHub…"}
+          </p>
+        )}
+      </motion.div>
+
+      {/* commitment quote, bottom-left (same style as About Me) */}
+      <motion.div className="ghx__quote" {...reveal(0.7, { x: -80 })}>
+        <span className="ghx__mark" aria-hidden="true">“</span>
+        <p className="ghx__qlabel">{GITHUB_QUOTE.label}</p>
+        <p className="ghx__qtext">
+          {GITHUB_QUOTE.text.map((line) => (
+            <span key={line}>{line}</span>
+          ))}
+        </p>
+      </motion.div>
     </section>
   )
 }
 
 // My Role: sits under About Me (About slides down to reveal it). Home colours, blurred rail on the left with the vertical label.
 const MY_ROLE = {
-  eyebrow: "CURRENT ROLE",
+  eyebrow: "MY ROLE & SERVICES",
   title: "Two roles, one builder",
 }
 
+// each role also carries the matching service (MY_SERVICES[0] = web & mobile, [1] = AI)
 const MY_ROLES = [
   {
     id: "fullstack",
@@ -934,6 +1263,13 @@ const MY_ROLES = [
   },
 ]
 
+const MY_ROLES_FULL = MY_ROLES.map((role, i) => ({
+  ...role,
+  offerTitle: MY_SERVICES[i].title,
+  offer: MY_SERVICES[i].text,
+  tags: [...new Set([...role.tags, ...MY_SERVICES[i].tags])],
+}))
+
 function MyRoleSection({ active }) {
   const ease = [0.16, 1, 0.3, 1]
   const reveal = (delay, from = { y: 36 }) => ({
@@ -942,7 +1278,7 @@ function MyRoleSection({ active }) {
     transition: { duration: 0.9, ease, delay: active ? delay : 0 },
   })
   return (
-    <section className="rolepage">
+    <section className={`rolepage${active ? "" : " rolepage--idle"}`}>
       <div aria-hidden="true" className="rolepage__bg">
         <div className="hero-bg" />
         <div className="hero-glow" />
@@ -958,7 +1294,7 @@ function MyRoleSection({ active }) {
         <motion.h2 className="rolepage__title rolepage__title--sm" {...reveal(0.32)}>{MY_ROLE.title}</motion.h2>
       </div>
       <div className="rolepage__halves">
-        {MY_ROLES.map(({ id, Icon, label, title, text, tags }, index) => (
+        {MY_ROLES_FULL.map(({ id, Icon, label, title, text, offerTitle, offer, tags }, index) => (
           <motion.article
             key={id}
             className={`rolecard${index === 1 ? " rolecard--ai" : ""}`}
@@ -970,6 +1306,10 @@ function MyRoleSection({ active }) {
             </div>
             <h3 className="rolecard__title">{title}</h3>
             <p className="rolecard__text">{text}</p>
+            <div className="rolecard__offer">
+              <span className="rolecard__offerLabel">WHAT I OFFER · {offerTitle.toUpperCase()}</span>
+              <p>{offer}</p>
+            </div>
             <ul className="rolecard__tags">
               {tags.map((tag) => <li key={tag}>{tag}</li>)}
             </ul>
@@ -1814,9 +2154,9 @@ function AboutSlider({ image, onDoneChange, slideProgress: rawSlide, servicesPro
           <MyRoleSection active={roleShown} />
         </div>
 
-        {/* 3. My Services, right below My Role */}
+        {/* 3. GitHub activity, right below My Role */}
         <div style={{ position: "relative", width: "100%", height: third }}>
-          <MyServicesSection active={servicesShown} />
+          <GithubActivitySection active={servicesShown} />
         </div>
       </motion.div>
     </div>
@@ -2417,7 +2757,7 @@ function App() {
 
         <main
           ref={mainScrollRef}
-          className="min-h-0 flex-1 overflow-y-auto p-5 pt-20 md:p-7 md:pt-20 [scroll-behavior:smooth]"
+          className="main-scroll min-h-0 flex-1 overflow-y-auto p-5 pt-20 md:p-7 md:pt-20"
         >
           {activeTab === "Home" ? (
             <>

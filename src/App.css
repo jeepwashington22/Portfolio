@@ -2026,42 +2026,36 @@
 /* ---------- Hero: CV button ---------- */
 .hero-cv-wrap {
 	position: absolute;
-	left: 0;
-	right: 0;
-	bottom: clamp(1.6rem, 9vh, 5rem);
+	top: 1rem; /* same row as the menu button */
+	right: 4rem; /* leaves room for the fixed menu button */
 	z-index: 5;
 	display: flex;
-	justify-content: center;
 	pointer-events: none;
 }
 .hero-cv {
 	pointer-events: auto;
 	display: inline-flex;
 	align-items: center;
-	gap: 0.7rem;
-	padding: 0.95rem 1.8rem;
+	gap: 0.45rem;
+	padding: 0.5rem 1rem;
 	border-radius: 999px;
-	border: 1px solid rgba(254, 202, 202, 0.55);
+	border: 1px solid rgba(255, 255, 255, 0.5);
 	background: rgba(24, 2, 6, 0.55);
-	-webkit-backdrop-filter: blur(14px);
-	backdrop-filter: blur(14px);
+	-webkit-backdrop-filter: blur(10px);
+	backdrop-filter: blur(10px);
 	color: #fff;
-	font-size: 0.82rem;
+	font-size: 0.68rem;
 	font-weight: 700;
-	letter-spacing: 0.22em;
+	letter-spacing: 0.14em;
 	text-transform: uppercase;
 	text-decoration: none;
-	box-shadow: 0 10px 40px -10px rgba(248, 113, 113, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.14);
-	transition: background 0.3s ease, color 0.3s ease, transform 0.3s ease, box-shadow 0.3s ease;
+	box-shadow: none;
+	transition: background 0.3s ease, color 0.3s ease;
 }
-.hero-cv svg { width: 1.15rem; height: 1.15rem; color: #f7b500; transition: color 0.3s ease; }
-.hero-cv:hover {
-	background: #f7b500;
-	color: #1a0206;
-	box-shadow: 0 14px 50px -8px rgba(247, 181, 0, 0.7);
-}
+.hero-cv svg { width: 0.95rem; height: 0.95rem; color: #fff; transition: color 0.3s ease; }
+.hero-cv:hover { background: #fff; color: #1a0206; }
 .hero-cv:hover svg { color: #1a0206; }
-.hero-cv:focus-visible { outline: 2px solid #f7b500; outline-offset: 4px; }
+.hero-cv:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
 
 /* ---------- My Role: two full-bleed halves (Full-Stack Developer | AI Specialist) ---------- */
 .rolepage__head {
@@ -2132,7 +2126,8 @@
 	overflow: visible;
 	transform-style: preserve-3d;
 	animation: role3d-sway 8s ease-in-out infinite;
-	filter: drop-shadow(0 10px 12px rgba(0, 0, 0, 0.35));
+	will-change: transform;
+	backface-visibility: hidden;
 }
 .rolecard--ai .role3d svg { animation-delay: -4s; }
 .role3d__float { animation: role3d-float 4.5s ease-in-out infinite; }
@@ -2214,4 +2209,62 @@
 	color: #fff;
 	text-decoration: none;
 }
-.hero-logo span { color: #f7b500; }
+.hero-logo span { color: #fff; }
+
+/* My Role also carries the services: tighter stack so everything fits one screen */
+.rolecard { padding-top: clamp(5rem, 15vh, 8.5rem); padding-bottom: clamp(1.5rem, 4vh, 3rem); }
+.role3d { width: clamp(5.5rem, min(11vw, 19vh), 10.5rem); }
+.rolecard__offer { max-width: 34rem; margin-top: 0.2rem; padding-top: 0.7rem; border-top: 1px solid rgba(255, 255, 255, 0.12); }
+.rolecard__offerLabel { display: block; margin-bottom: 0.35rem; font-size: 0.62rem; font-weight: 800; letter-spacing: 0.26em; color: #f7b500; }
+.rolecard--ai .rolecard__offerLabel { color: #ff7a68; }
+.rolecard__offer p { margin: 0; font-size: clamp(0.76rem, 0.95vw, 0.92rem); line-height: 1.55; color: rgba(255, 255, 255, 0.66); }
+@media (max-width: 800px) { .rolecard__offer { display: none; } }
+
+/* ---------- responsive touches for the logo, CV button, About stats and role cards ---------- */
+@media (max-width: 480px) {
+	.hero-logo { font-size: 1rem; }
+	.hero-cv-wrap { right: 3.6rem; }
+	.hero-cv { padding: 0.42rem 0.75rem; font-size: 0.6rem; letter-spacing: 0.08em; }
+}
+@media (max-width: 1000px) and (min-width: 801px) {
+	.abm__stats { gap: 1rem; padding-right: 0.8rem; }
+	.abm__statNum { font-size: clamp(1.8rem, 3.6vw, 2.6rem); }
+	.abm__statLabel { letter-spacing: 0.2em; font-size: 0.56rem; }
+}
+@media (max-height: 640px) {
+	.rolecard__offer { display: none; }
+	.rolecard { padding-top: clamp(3.6rem, 12vh, 5rem); padding-bottom: 1rem; gap: 0.5rem; }
+	.role3d { width: clamp(4rem, min(9vw, 16vh), 6.5rem); }
+}
+
+/* ---------- performance: GPU layers, paused offscreen animation, lighter effects on phones ---------- */
+.main-scroll {
+	scroll-behavior: auto; /* smooth-scroll on the container fought touch scrolling and the scroll-driven scenes */
+	overscroll-behavior-y: contain;
+	-webkit-overflow-scrolling: touch;
+	touch-action: pan-y;
+	transform: translateZ(0);
+}
+.curtain-stage, .techstack-layer, .pp-canvas {
+	transform: translateZ(0);
+	backface-visibility: hidden;
+}
+.abm--idle *, .rolepage--idle * { animation-play-state: paused !important; }
+
+@media (max-width: 800px), (pointer: coarse) {
+	/* blur filters and backdrop blurs are the most expensive things a phone GPU paints, so soften instead */
+	.hero-cv, .hero-menu-toggle, [class*="backdrop-blur"], .projects-detail__chip,
+	.projects-white > .project-panel, .projects-white > .project-panel__scrim, .myservices__card {
+		-webkit-backdrop-filter: none !important;
+		backdrop-filter: none !important;
+	}
+	.rolepage__orb, .myservices__orb { filter: none !important; }
+	.pp-clouds__layer--far i { filter: blur(6px); }
+	.pp-clouds__layer--mid i { filter: blur(5px); }
+	.pp-clouds__layer--near i { filter: blur(4px); }
+	.abm__circle { animation: none; box-shadow: 0 0 60px 8px rgba(255, 26, 0, 0.28), inset 0 -24px 60px rgba(110, 0, 0, 0.5); }
+	.role3d__ring { animation: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+	.abm *, .rolepage * { animation: none !important; }
+}
