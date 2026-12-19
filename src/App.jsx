@@ -426,7 +426,6 @@ const CONTACT_LINKS = [
   { label: "Gmail", value: "jeffreybonina05@gmail.com", href: "mailto:jeffreybonina05@gmail.com", icon: SiGmail },
   { label: "Phone", value: "+63 976 372 6478", href: "tel:+639763726478", icon: Phone },
   { label: "LinkedIn", value: "in/jeffbonina", href: "https://www.linkedin.com/in/jeffbonina/", icon: Linkedin },
-  { label: "Instagram", value: "@beaalyssalugtup", href: "https://instagram.com/beaalyssalugtup", icon: SiInstagram },
   { label: "Facebook", value: "facebook.com", href: "https://facebook.com/your.profile", icon: SiFacebook },
 ]
 const ABOUT_SLIDE_DELAY_MS = 800
@@ -2308,11 +2307,6 @@ function App() {
   }, [projectQuery, projectSort])
 
   const contacts = [
-    {
-      label: "Instagram",
-      href: "https://instagram.com/beaalyssalugtup",
-      icon: SiInstagram,
-    },
     {
       label: "Gmail",
       href: "mailto:jeffreybonina05@gmail.com",
