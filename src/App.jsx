@@ -1534,25 +1534,30 @@ function ProjectPlaneStage({ projects, onSelect, prep, fold, flight, walk, pCont
 
       <div ref={contactRef} className="pp-contact" style={{ clipPath: "inset(0 100% 0 0)" }}>
         <motion.div className="pp-contact__inner" style={{ opacity: contactOpacity, x: contactX }}>
-          <span className="pp-contact__eyebrow">Let&apos;s talk</span>
-          <h2 className="pp-contact__title">Contact</h2>
-          <p className="pp-contact__lead">Have a project in mind or just want to say hi? Send me a message, I&apos;ll get back to you.</p>
-          <div className="pp-contact__grid">
-            {CONTACT_LINKS.map(({ label, value, href, icon: Icon }) => (
-              <a
-                key={label}
-                className="pp-contact__item"
-                href={href}
-                target={href.startsWith("http") ? "_blank" : undefined}
-                rel={href.startsWith("http") ? "noreferrer" : undefined}
-              >
-                <span className="pp-contact__icon"><Icon aria-hidden="true" /></span>
-                <span className="pp-contact__text">
-                  <span className="pp-contact__label">{label}</span>
-                  <span className="pp-contact__value">{value}</span>
-                </span>
-              </a>
-            ))}
+          <div className="pp-contact__layout">
+            <div className="pp-contact__intro">
+              <span className="pp-contact__eyebrow">Let&apos;s work together</span>
+              <h2 className="pp-contact__title">Contact</h2>
+              <p className="pp-contact__lead">Have a project in mind or just want to say hi? Tell me what you&apos;re building and I&apos;ll get back to you.</p>
+              <div className="pp-contact__grid">
+                {CONTACT_LINKS.map(({ label, value, href, icon: Icon }) => (
+                  <a
+                    key={label}
+                    className="pp-contact__item"
+                    href={href}
+                    target={href.startsWith("http") ? "_blank" : undefined}
+                    rel={href.startsWith("http") ? "noreferrer" : undefined}
+                  >
+                    <span className="pp-contact__icon"><Icon aria-hidden="true" /></span>
+                    <span className="pp-contact__text">
+                      <span className="pp-contact__label">{label}</span>
+                      <span className="pp-contact__value">{value}</span>
+                    </span>
+                  </a>
+                ))}
+              </div>
+            </div>
+            <ContactForm />
           </div>
         </motion.div>
       </div>
@@ -1599,6 +1604,48 @@ function ProjectPlaneStage({ projects, onSelect, prep, fold, flight, walk, pCont
         Scroll down · follow the plane through the projects · click one to open it
       </motion.p>
     </div>
+  )
+}
+
+function ContactForm({ className = "" }) {
+  const [status, setStatus] = useState("")
+
+  const handleSubmit = (event) => {
+    event.preventDefault()
+    const form = new FormData(event.currentTarget)
+    const name = String(form.get("name") ?? "").trim()
+    const email = String(form.get("email") ?? "").trim()
+    const message = String(form.get("message") ?? "").trim()
+    const subject = encodeURIComponent(`Portfolio inquiry from ${name}`)
+    const body = encodeURIComponent(`Name: ${name}\nEmail: ${email}\n\n${message}`)
+
+    setStatus("Opening your email app...")
+    window.location.href = `mailto:jeffreybonina05@gmail.com?subject=${subject}&body=${body}`
+  }
+
+  return (
+    <form className={`contact-form ${className}`} onSubmit={handleSubmit}>
+      <div className="contact-form__heading">
+        <span>Send a message</span>
+        <small>Usually replies within 24–48 hours</small>
+      </div>
+      <div className="contact-form__row">
+        <label>
+          <span>Name</span>
+          <input name="name" type="text" placeholder="Your name" autoComplete="name" required />
+        </label>
+        <label>
+          <span>Email</span>
+          <input name="email" type="email" placeholder="you@example.com" autoComplete="email" required />
+        </label>
+      </div>
+      <label>
+        <span>Message</span>
+        <textarea name="message" rows="6" placeholder="Tell me about your project..." required />
+      </label>
+      <button type="submit">Send message <span aria-hidden="true">→</span></button>
+      {status ? <p className="contact-form__status" role="status">{status}</p> : null}
+    </form>
   )
 }
 
@@ -3105,6 +3152,28 @@ function App() {
                 </AnimatePresence>
               </div>
             </>
+          ) : activeTab === "Contact" ? (
+            <section className="min-h-[calc(100vh-8rem)]">
+              <div className="grid min-h-[calc(100vh-8rem)] gap-8 rounded-3xl border border-zinc-800/80 bg-zinc-950/40 p-5 backdrop-blur-md lg:grid-cols-[0.85fr_1.15fr] lg:items-center lg:p-10">
+                <div>
+                  <p className="text-xs font-bold uppercase tracking-[0.28em] text-amber-400">Let&apos;s work together</p>
+                  <h1 className="mt-3 text-5xl font-black tracking-tight text-zinc-100 sm:text-6xl">Start a conversation.</h1>
+                  <p className="mt-5 max-w-lg text-sm leading-7 text-zinc-400">
+                    Share a few details about your idea, project, or opportunity. Your message will open in your email app addressed to Jeffrey.
+                  </p>
+                  <a
+                    href="mailto:jeffreybonina05@gmail.com"
+                    className="mt-7 inline-flex items-center gap-3 text-sm font-semibold text-zinc-200"
+                  >
+                    <span className="grid h-10 w-10 place-items-center rounded-xl bg-amber-400 text-zinc-950">
+                      <SiGmail className="h-5 w-5" aria-hidden="true" />
+                    </span>
+                    jeffreybonina05@gmail.com
+                  </a>
+                </div>
+                <ContactForm />
+              </div>
+            </section>
           ) : (
             <>
               <header className="mb-5">

@@ -1928,26 +1928,28 @@
 	z-index: 1; /* above the red showcase page, below the plane canvas and cards */
 	display: grid;
 	place-items: center;
-	padding: clamp(1.25rem, 5vw, 4rem);
+	padding: clamp(1rem, 4vw, 3.5rem);
 	background:
 		radial-gradient(60% 55% at 12% 92%, rgba(247, 181, 0, 0.16), transparent 70%),
 		radial-gradient(120% 100% at 50% 40%, #f4f6f8, #e6e9ed);
 	color: #1a1205;
 }
-.pp-contact__inner { width: min(980px, 100%); display: flex; flex-direction: column; gap: 1rem; }
+.pp-contact__inner { width: min(1180px, 100%); }
+.pp-contact__layout { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(380px, 1.1fr); gap: clamp(2rem, 5vw, 5rem); align-items: center; }
+.pp-contact__intro { display: flex; flex-direction: column; gap: 1rem; }
 .pp-contact__eyebrow { font-size: 0.78rem; font-weight: 700; letter-spacing: 0.28em; text-transform: uppercase; color: #b07c00; }
 .pp-contact__title {
 	margin: 0;
 	font-family: Anton, "Bebas Neue", Impact, "Arial Narrow Bold", "Arial Narrow", sans-serif;
 	font-weight: 900;
-	font-size: clamp(3.5rem, 12vw, 9.5rem);
+	font-size: clamp(4rem, 9vw, 8.5rem);
 	line-height: 0.9;
 	text-transform: uppercase;
 	color: #f2b200;
 	filter: drop-shadow(0 6px 0 rgba(146, 90, 0, 0.18));
 }
 .pp-contact__lead { margin: 0; max-width: 34rem; font-size: clamp(0.9rem, 1.2vw, 1.05rem); line-height: 1.7; color: rgba(26, 18, 5, 0.72); }
-.pp-contact__grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 0.85rem; margin-top: 1.25rem; }
+.pp-contact__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; margin-top: 1.25rem; }
 .pp-contact__item {
 	display: flex;
 	align-items: center;
@@ -1966,6 +1968,69 @@
 .pp-contact__text { display: flex; flex-direction: column; min-width: 0; }
 .pp-contact__label { font-size: 0.68rem; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: rgba(26, 18, 5, 0.5); }
 .pp-contact__value { font-size: 0.95rem; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.contact-form {
+	display: flex;
+	flex-direction: column;
+	gap: 1rem;
+	width: 100%;
+	padding: clamp(1.25rem, 3vw, 2.25rem);
+	border: 1px solid rgba(255, 255, 255, 0.1);
+	border-radius: 24px;
+	background: #18181b;
+	box-shadow: 0 28px 70px rgba(24, 24, 27, 0.22);
+	color: #f4f4f5;
+}
+.contact-form__heading { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; margin-bottom: 0.25rem; }
+.contact-form__heading span { font-size: 1.25rem; font-weight: 800; }
+.contact-form__heading small { color: #a1a1aa; text-align: right; }
+.contact-form__row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.85rem; }
+.contact-form label { display: flex; flex-direction: column; gap: 0.45rem; }
+.contact-form label > span { font-size: 0.72rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: #d4d4d8; }
+.contact-form input,
+.contact-form textarea {
+	width: 100%;
+	border: 1px solid #3f3f46;
+	border-radius: 12px;
+	background: #27272a;
+	padding: 0.85rem 0.95rem;
+	color: #fafafa;
+	outline: none;
+	resize: vertical;
+	transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.contact-form input:focus,
+.contact-form textarea:focus { border-color: #f59e0b; box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.14); }
+.contact-form input::placeholder,
+.contact-form textarea::placeholder { color: #71717a; }
+.contact-form button {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 0.75rem;
+	border: 0;
+	border-radius: 12px;
+	background: #f5b400;
+	color: #18181b;
+	padding: 0.9rem 1.1rem;
+	font-weight: 850;
+	cursor: pointer;
+	transition: transform 0.2s ease, background 0.2s ease;
+}
+.contact-form button:hover { transform: translateY(-2px); background: #ffc233; }
+.contact-form__status { margin: -0.25rem 0 0; color: #a1a1aa; font-size: 0.78rem; text-align: center; }
+
+@media (max-width: 900px) {
+	.pp-contact { overflow-y: auto; align-items: start; }
+	.pp-contact__layout { grid-template-columns: 1fr; gap: 1.5rem; }
+	.pp-contact__title { font-size: clamp(3.5rem, 16vw, 6.5rem); }
+}
+@media (max-width: 560px) {
+	.pp-contact__grid,
+	.contact-form__row { grid-template-columns: 1fr; }
+	.contact-form__heading { align-items: flex-start; flex-direction: column; }
+	.contact-form__heading small { text-align: left; }
+}
 
 /* Clouds drifting behind the projects; each layer also moves up with the scroll for depth */
 .pp-clouds { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
